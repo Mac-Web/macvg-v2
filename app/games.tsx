@@ -6,8 +6,9 @@ import Image from "next/image";
 import Input from "@/components/ui/input";
 import GameCard from "@/components/ui/game-card";
 import Dropdown from "@/components/ui/dropdown";
+import { clearFavorites } from "./game/[id]/actions";
 
-function Games() {
+function Games({ favoriteData }: { favoriteData?: number[] }) {
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
   const [games, setGames] = useState<GameType[]>([]);
@@ -17,6 +18,7 @@ function Games() {
   const [ascending, setAscending] = useState<boolean>(true);
   const [randomIndex, setSetRandomIndex] = useState<number | null>(null);
   const [favorites, setFavorites] = useState<number[]>(() => {
+    if (favoriteData) return favoriteData;
     if (typeof window !== "undefined") {
       return JSON.parse(localStorage.getItem("macvg-favorites")!) || [];
     } else {
@@ -105,13 +107,17 @@ function Games() {
     setSetRandomIndex(Math.floor(Math.random() * games.length));
   }
 
-  function handleClearFavorites() {
+  async function handleClearFavorites() {
     if (
       confirm(
         "Are you sure you want to remove all your favorited games? This action cannot be undone.",
       )
     ) {
-      localStorage.removeItem("macvg-favorites");
+      if (favoriteData) {
+        await clearFavorites();
+      } else {
+        localStorage.removeItem("macvg-favorites");
+      }
       setFavorites([]);
     }
   }

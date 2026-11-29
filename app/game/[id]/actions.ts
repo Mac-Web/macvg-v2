@@ -18,7 +18,7 @@ export async function createComment(
       revalidatePath(`/game/${gameId}`);
     }
   } catch (err) {
-    console.error(err);
+    console.error("Error: " + err);
   }
 }
 
@@ -37,6 +37,43 @@ export async function likeComment(id: string, gameId: number, liking: boolean) {
       revalidatePath(`/game/${gameId}`);
     }
   } catch (err) {
-    console.error(err);
+    console.error("Error: " + err);
+  }
+}
+
+export async function favoriteGame(id: number, favoriting: boolean) {
+  try {
+    const session = await getSession();
+    if (session) {
+      await prisma.user.update({
+        where: { id: session.user.id },
+        data: {
+          favoriteGames:
+            favoriting && !session.user.favoriteGames.includes(id)
+              ? [...session.user.favoriteGames, id]
+              : !favoriting
+                ? session.user.favoriteGames.filter((g) => g !== id)
+                : undefined,
+        },
+      });
+    }
+  } catch (err) {
+    console.error("Error: " + err);
+  }
+}
+
+export async function clearFavorites() {
+  try {
+    const session = await getSession();
+    if (session) {
+      await prisma.user.update({
+        where: { id: session.user.id },
+        data: {
+          favoriteGames: [],
+        },
+      });
+    }
+  } catch (err) {
+    console.error("Error: " + err);
   }
 }

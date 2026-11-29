@@ -38,6 +38,8 @@ model User {
     macIdeasSettingsId String?
     macIdeasSettings   MacIdeasSettings?
     macLearnFavorites  MacLearnArticle[]
+
+    favoriteGames Int[]
     gameComments       GameComment[]
     likedComments      GameComment[]     @relation(name: "likes")
 

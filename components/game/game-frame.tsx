@@ -5,11 +5,17 @@ import { useState, useEffect, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Modal from "@/components/ui/modal";
+import { favoriteGame } from "@/app/game/[id]/actions";
 
 const toolbarIconStyles =
   "w-5 duration-300 cursor-pointer invert dark:invert-0 hover:scale-120";
 
-function GameFrame({ game }: { game: GameType }) {
+interface GameFrameProps {
+  game: GameType;
+  favoritedData?: boolean;
+}
+
+function GameFrame({ game, favoritedData }: GameFrameProps) {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [shareModalOpen, setShareModalOpen] = useState<boolean>(false);
   const [recents, setRecents] = useState<number[]>(() => {
@@ -21,12 +27,14 @@ function GameFrame({ game }: { game: GameType }) {
   });
   const [favorites, setFavorites] = useState<number[]>(() => {
     if (typeof window !== "undefined") {
-      return JSON.parse(localStorage.getItem("macvg-favorites")!) || [];
+      return favoritedData === undefined
+        ? JSON.parse(localStorage.getItem("macvg-favorites")!) || []
+        : [favoritedData ? game.id : undefined];
     } else {
-      return [];
+      return [favoritedData ? game.id : undefined];
     }
   });
-  const [favorited, setFavorited] = useState<boolean>(false);
+  const [favorited, setFavorited] = useState<boolean>(favoritedData || false);
   const gameFrameRef = useRef<HTMLDivElement>(null);
   const gameIFrameRef = useRef<HTMLIFrameElement>(null);
   const gameActive = useRef<boolean>(false);
@@ -81,9 +89,12 @@ function GameFrame({ game }: { game: GameType }) {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      localStorage.setItem("macvg-favorites", JSON.stringify(favorites));
+      if (favoritedData === undefined) {
+        localStorage.setItem("macvg-favorites", JSON.stringify(favorites));
+      } else {
+        favoriteGame(game.id, favorites.includes(game.id));
+      }
     }
-    //TODO: add actual account backend logic here
   }, [favorites]);
 
   useEffect(() => {
@@ -94,10 +105,12 @@ function GameFrame({ game }: { game: GameType }) {
   }, [recents]);
 
   useEffect(() => {
-    const existingFavorites = JSON.parse(
-      localStorage.getItem("macvg-favorites")!,
-    );
-    setFavorited(existingFavorites.includes(game.id));
+    if (favoritedData === undefined) {
+      const existingFavorites = JSON.parse(
+        localStorage.getItem("macvg-favorites")!,
+      );
+      setFavorited(existingFavorites.includes(game.id));
+    }
     setRecents([...recents.filter((recent) => recent !== game.id), game.id]);
   }, [game.id]);
 

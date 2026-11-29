@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { GameType } from "@/types/Game";
-import GameFrame from "@/components/game/game-card";
+import { getSession } from "@/lib/auth";
+import GameFrame from "@/components/game/game-frame";
 import Comments from "@/components/game/comments";
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
@@ -43,8 +44,11 @@ async function Page({ params }: { params: { id: string } }) {
   const games = await fetch(process.env.NEXT_PUBLIC_ROOT_URL + "/games.json");
   const gamesData = await games.json();
   const game = gamesData.games.find((game: GameType) => game.id === Number(id));
-
   if (!game) notFound();
+  const session = await getSession();
+  const favorited = session
+    ? session.user.favoriteGames.includes(game.id)
+    : undefined;
 
   function renderCategory(category: string) {
     switch (category) {
@@ -66,7 +70,7 @@ async function Page({ params }: { params: { id: string } }) {
       <div className="flex flex-col md:flex-row justify-center py-5 gap-x-7">
         <div className="flex-3 flex flex-col">
           {/*ad*/}
-          <GameFrame game={game} />
+          <GameFrame game={game} favoritedData={favorited} />
           {/*ad */}
           <div className="flex flex-col gap-y-5">
             {!game.about.includes("Oops") && (
