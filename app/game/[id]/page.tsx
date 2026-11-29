@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
 }
 
 const gameInfoSectionStyles =
-  "bg-zinc-300 dark:bg-zinc-800 rounded py-4 px-7 text-zinc-700 dark:text-zinc-300 text-lg leading-7 flex flex-col gap-y-2";
+  "bg-zinc-300 dark:bg-zinc-900 rounded py-4 px-7 text-zinc-700 dark:text-zinc-300 text-lg leading-7 flex flex-col gap-y-2";
 
 async function Page({ params }: { params: { id: string } }) {
   const { id } = await params;
@@ -70,7 +70,11 @@ async function Page({ params }: { params: { id: string } }) {
       <div className="flex flex-col md:flex-row justify-center py-5 gap-x-7">
         <div className="flex-3 flex flex-col">
           {/*ad*/}
-          <GameFrame game={game} favoritedData={favorited} />
+          <GameFrame
+            game={game}
+            favoritedData={favorited}
+            user={session?.user}
+          />
           {/*ad */}
           <div className="flex flex-col gap-y-5">
             {!game.about.includes("Oops") && (

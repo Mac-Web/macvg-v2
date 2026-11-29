@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { getSession } from "@/lib/auth";
 import Theme from "./theme";
 import Nav from "@/components/layout/nav";
 import Footer from "@/components/layout/footer";
@@ -33,20 +34,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await getSession();
+
   return (
     <html suppressHydrationWarning>
       <body className={`${inter.variable} antialiased`}>
         <Theme>
-          <Nav>
+          <Nav user={session?.user}>
             <User />
           </Nav>
           {children}
-          <Footer />
+          <Footer user={session?.user} />
         </Theme>
       </body>
       <GoogleAnalytics gaId="G-Y71QM9DR66" />

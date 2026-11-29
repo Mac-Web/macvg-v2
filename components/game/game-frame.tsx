@@ -1,11 +1,13 @@
 "use client";
 
-import { GameType } from "@/types/Game";
+import type { User } from "@/generated/prisma/client";
+import type { GameType } from "@/types/Game";
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
+import { favoriteGame } from "@/app/game/[id]/actions";
+import Report from "../modals/report";
 import Image from "next/image";
 import Modal from "@/components/ui/modal";
-import { favoriteGame } from "@/app/game/[id]/actions";
 
 const toolbarIconStyles =
   "w-5 duration-300 cursor-pointer invert dark:invert-0 hover:scale-120";
@@ -13,9 +15,10 @@ const toolbarIconStyles =
 interface GameFrameProps {
   game: GameType;
   favoritedData?: boolean;
+  user?: User;
 }
 
-function GameFrame({ game, favoritedData }: GameFrameProps) {
+function GameFrame({ game, favoritedData, user }: GameFrameProps) {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [shareModalOpen, setShareModalOpen] = useState<boolean>(false);
   const [recents, setRecents] = useState<number[]>(() => {
@@ -35,6 +38,7 @@ function GameFrame({ game, favoritedData }: GameFrameProps) {
     }
   });
   const [favorited, setFavorited] = useState<boolean>(favoritedData || false);
+  const [reporting, setReporting] = useState<boolean>(false);
   const gameFrameRef = useRef<HTMLDivElement>(null);
   const gameIFrameRef = useRef<HTMLIFrameElement>(null);
   const gameActive = useRef<boolean>(false);
@@ -63,7 +67,8 @@ function GameFrame({ game, favoritedData }: GameFrameProps) {
     const focusInterval = setInterval(() => {
       if (
         gameActive.current &&
-        document.activeElement !== gameIFrameRef.current
+        document.activeElement !== gameIFrameRef.current &&
+        !reporting
       ) {
         if (gameIFrameRef.current) gameIFrameRef.current.focus();
       }
@@ -85,7 +90,7 @@ function GameFrame({ game, favoritedData }: GameFrameProps) {
       }
       clearInterval(focusInterval);
     };
-  }, []);
+  }, [reporting]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -211,9 +216,7 @@ function GameFrame({ game, favoritedData }: GameFrameProps) {
             alt="Report icon"
             width={25}
             height={25}
-            onClick={() =>
-              window.open("https://forms.gle/GuqaHAETBs4bJtsF6", "_blank")
-            }
+            onClick={() => setReporting(true)}
           />
           <Image
             className={toolbarIconStyles}
@@ -237,6 +240,16 @@ function GameFrame({ game, favoritedData }: GameFrameProps) {
               or more to share the fun and enjoy the fun together!
             </p>
           </Modal>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {reporting && (
+          <Report
+            close={() => setReporting(false)}
+            type={0}
+            context={{ gameId: game.id }}
+            user={user}
+          />
         )}
       </AnimatePresence>
     </div>

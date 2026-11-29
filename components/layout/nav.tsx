@@ -1,5 +1,6 @@
 "use client";
 
+import type { User } from "@/generated/prisma/client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import NavSearch from "./nav-search";
@@ -24,7 +25,12 @@ function cloak(cloaker?: object) {
   }
 }
 
-function Nav({ children }: { children: React.ReactNode }) {
+interface NavProps {
+  children: React.ReactNode;
+  user?: User;
+}
+
+function Nav({ children, user }: NavProps) {
   const pathname = usePathname();
 
   useEffect(() => {
@@ -64,7 +70,7 @@ function Nav({ children }: { children: React.ReactNode }) {
       >
         <Logo /> MacVG
       </Link>
-      <NavSearch />
+      <NavSearch user={user} />
       <div className="flex gap-x-3 items-center">
         <div className="md:flex items-center gap-x-3 hidden">
           <Link href="/new" className={navLinkStyles}>

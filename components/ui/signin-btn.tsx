@@ -1,6 +1,6 @@
 "use client";
 
-import PrimaryButton from "./button";
+import Button from "./button";
 
 function SignInBtn() {
   function handleSignin() {
@@ -11,7 +11,7 @@ function SignInBtn() {
       );
     }
   }
-  return <PrimaryButton text="Sign in" click={handleSignin} />;
+  return <Button text="Sign in" click={handleSignin} primary />;
 }
 
 export default SignInBtn;

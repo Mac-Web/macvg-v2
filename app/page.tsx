@@ -12,7 +12,7 @@ export default async function Home() {
         title="Welcome to MacVG!"
         description="Fun, redefined: hundreds of free online games. Endless fun. Infinite possibilities."
       />
-      <Games favoriteData={favorites} />
+      <Games favoriteData={favorites} user={session?.user} />
     </div>
   );
 }

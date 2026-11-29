@@ -2,11 +2,13 @@
 
 import type { User } from "@/generated/prisma/client";
 import { useState, useEffect, useRef } from "react";
-import { FaUser } from "react-icons/fa";
+import { FaFlag, FaUser } from "react-icons/fa";
+import { AnimatePresence } from "framer-motion";
 import { MdLogout, MdLightMode, MdDarkMode } from "react-icons/md";
 import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import { authClient } from "@/lib/auth-client";
+import Report from "../modals/report";
 import Image from "next/image";
 
 const menuOptionStyles =
@@ -14,7 +16,7 @@ const menuOptionStyles =
 
 function NavUser({ user }: { user: User }) {
   //TODO: pass in credentials pfp from navicon child server component that fetches pfp data from backend
-
+  const [reporting, setReporting] = useState<boolean>(false);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { theme, setTheme } = useTheme();
@@ -63,53 +65,73 @@ function NavUser({ user }: { user: User }) {
           />
         )}
       </motion.div>
-      {menuOpen && (
-        <div
-          className="absolute right-0 top-[120%] flex flex-col rounded-lg p-2 bg-zinc-100 dark:bg-zinc-900 w-35"
-          ref={menuRef}
-        >
-          <div
-            className={`${menuOptionStyles} font-bold hover:bg-zinc-100!  dark:hover:bg-zinc-900! cursor-default!`}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0 }}
+            className="origin-top-right absolute right-0 top-[120%] flex flex-col rounded-lg p-2 bg-zinc-100 dark:bg-zinc-900 w-35"
+            ref={menuRef}
           >
-            {user?.name}
-          </div>
-          <a
-            href={`${process.env.NEXT_PUBLIC_AUTH_URL}/profile`}
-            className={`${menuOptionStyles} group`}
-            onClick={() => setMenuOpen(false)}
-          >
-            <FaUser
-              size={20}
-              className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
-            />
-            Profile
-          </a>
-          <div
-            className={menuOptionStyles}
-            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-          >
-            {theme === "light" ? (
-              <MdLightMode
+            <div
+              className={`${menuOptionStyles} font-bold hover:bg-zinc-100!  dark:hover:bg-zinc-900! cursor-default!`}
+            >
+              {user?.name}
+            </div>
+            <a
+              href={`${process.env.NEXT_PUBLIC_AUTH_URL}/profile`}
+              className={`${menuOptionStyles} group`}
+              onClick={() => setMenuOpen(false)}
+            >
+              <FaUser
                 size={20}
                 className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
               />
-            ) : (
-              <MdDarkMode
-                size={20}
+              Profile
+            </a>
+            <div
+              className={menuOptionStyles}
+              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+            >
+              {theme === "light" ? (
+                <MdLightMode
+                  size={20}
+                  className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
+                />
+              ) : (
+                <MdDarkMode
+                  size={20}
+                  className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
+                />
+              )}
+              Theme
+            </div>
+            <div
+              className={menuOptionStyles}
+              onClick={() => setReporting(true)}
+            >
+              <FaFlag
                 className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
+                size={20}
               />
-            )}
-            Theme
-          </div>
-          <div className={menuOptionStyles} onClick={signOut}>
-            <MdLogout
-              className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
-              size={20}
-            />
-            Log out
-          </div>
-        </div>
-      )}
+              Feedback
+            </div>
+            <div className={menuOptionStyles} onClick={signOut}>
+              <MdLogout
+                className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
+                size={20}
+              />
+              Log out
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {reporting && (
+          <Report type={6} close={() => setReporting(false)} user={user} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

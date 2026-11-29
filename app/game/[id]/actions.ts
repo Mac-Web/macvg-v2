@@ -41,6 +41,35 @@ export async function likeComment(id: string, gameId: number, liking: boolean) {
   }
 }
 
+export async function editComment(id: string, content: string) {
+  try {
+    const session = await getSession();
+    if (session && content.trim().length > 0) {
+      const comment = await prisma.gameComment.update({
+        where: { id, userId: session.user.id },
+        data: { content },
+      });
+      revalidatePath(`/game/${comment.gameId}`);
+    }
+  } catch (err) {
+    console.error("Error: " + err);
+  }
+}
+
+export async function deleteComment(id: string) {
+  try {
+    const session = await getSession();
+    if (session) {
+      const comment = await prisma.gameComment.delete({
+        where: { id, userId: session.user.id },
+      });
+      revalidatePath(`/game/${comment.gameId}`);
+    }
+  } catch (err) {
+    console.error("Error: " + err);
+  }
+}
+
 export async function favoriteGame(id: number, favoriting: boolean) {
   try {
     const session = await getSession();

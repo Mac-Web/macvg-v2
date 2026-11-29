@@ -3,7 +3,7 @@
 import type { User } from "@/generated/prisma/client";
 import { useState } from "react";
 import { createComment } from "@/app/game/[id]/actions";
-import PrimaryButton from "@/components/ui/button";
+import Button from "../ui/button";
 
 type CommentFieldProps = {
   id: number;
@@ -35,14 +35,14 @@ function CommentField({ id, user }: CommentFieldProps) {
       ) : (
         <input
           type="text"
-          className="rounded bg-zinc-200 dark:bg-zinc-700 w-full outline-none py-2 px-4"
+          className="rounded bg-zinc-200 dark:bg-zinc-800 w-full outline-none py-2 px-4"
           placeholder="What's your name?"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
       )}
       <textarea
-        className="rounded bg-zinc-200 dark:bg-zinc-700 w-full outline-none py-2 px-4 resize-none h-30"
+        className="rounded bg-zinc-200 dark:bg-zinc-800 w-full outline-none py-2 px-4 resize-none h-30"
         placeholder="Your thoughts about this game"
         value={content}
         onChange={(e) => setContent(e.target.value)}
@@ -54,7 +54,7 @@ function CommentField({ id, user }: CommentFieldProps) {
             : "Enter a comment first..."}
         </div>
       )}
-      <PrimaryButton text="Create comment" click={handleComment} />
+      <Button text="Post" click={handleComment} primary />
     </div>
   );
 }

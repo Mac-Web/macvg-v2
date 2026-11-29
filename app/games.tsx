@@ -1,14 +1,22 @@
 "use client";
 
-import { GameType } from "@/types/Game";
+import type { GameType } from "@/types/Game";
+import type { User } from "@/generated/prisma/client";
 import { useState, useEffect, useRef } from "react";
+import { clearFavorites } from "./game/[id]/actions";
+import { AnimatePresence } from "framer-motion";
+import Report from "@/components/modals/report";
 import Image from "next/image";
 import Input from "@/components/ui/input";
 import GameCard from "@/components/ui/game-card";
 import Dropdown from "@/components/ui/dropdown";
-import { clearFavorites } from "./game/[id]/actions";
 
-function Games({ favoriteData }: { favoriteData?: number[] }) {
+interface GamesProps {
+  favoriteData?: number[];
+  user?: User;
+}
+
+function Games({ favoriteData, user }: GamesProps) {
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
   const [games, setGames] = useState<GameType[]>([]);
@@ -25,6 +33,7 @@ function Games({ favoriteData }: { favoriteData?: number[] }) {
       return [];
     }
   });
+  const [reporting, setReporting] = useState<boolean>(false);
   const searchBarRef = useRef<HTMLDivElement>(null);
 
   const handleScroll = () => {
@@ -264,7 +273,6 @@ function Games({ favoriteData }: { favoriteData?: number[] }) {
           <GameCard game={games[randomIndex]} />
         </div>
       )}
-
       {favorites?.length > 0 && !loading && (
         <div className="border-2 w-full border-zinc-700 relative flex flex-col items-center py-2 px-7 gap-y-5 rounded">
           <h2 className="text-2xl text-center text-black dark:text-white font-bold ">
@@ -302,18 +310,22 @@ function Games({ favoriteData }: { favoriteData?: number[] }) {
           <div>Loading...</div>
         ) : (
           <div>
-            No games found. Request a game{" "}
-            <a
-              href="https://docs.google.com/forms/d/e/1FAIpQLScE9-d6agIablAARRlwVDUAcL7N6V4AVR6-c33dhVPSaR45CA/viewform"
-              target="_blank"
-              className="underline"
+            No games found.{" "}
+            <span
+              className="text-primary underline cursor-pointer"
+              onClick={() => setReporting(true)}
             >
-              here
-            </a>
+              Request a game
+            </span>
             !
           </div>
         )}
       </div>
+      <AnimatePresence>
+        {reporting && (
+          <Report type={1} close={() => setReporting(false)} user={user} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

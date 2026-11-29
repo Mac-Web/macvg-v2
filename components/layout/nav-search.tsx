@@ -1,15 +1,19 @@
 "use client";
 
-import { GameType } from "@/types/Game";
+import type { User } from "@/generated/prisma/client";
+import type { GameType } from "@/types/Game";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { AnimatePresence } from "framer-motion";
+import Report from "../modals/report";
 import GameCard from "../ui/game-card";
 import Image from "next/image";
 
-function NavSearch() {
+function NavSearch({ user }: { user?: User }) {
   const [games, setGames] = useState<GameType[]>([]);
   const [search, setSearch] = useState<string>("");
   const [searching, setSearching] = useState<boolean>(false);
+  const [reporting, setReporting] = useState<boolean>(false);
   const displayed = useMemo<GameType[]>(() => {
     return games.filter((game) =>
       game.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
@@ -43,7 +47,7 @@ function NavSearch() {
   }, [pathname]);
 
   useEffect(() => {
-    setSearching(search.trim().length !== 0 && displayed.length > 0);
+    setSearching(search.trim().length !== 0);
   }, [search, displayed]);
 
   function handleClear() {
@@ -63,9 +67,7 @@ function NavSearch() {
           value={search}
           placeholder="Search 500+ games"
           onChange={(e) => setSearch(e.target.value)}
-          onFocus={() =>
-            setSearching(search.trim().length !== 0 && displayed.length > 0)
-          }
+          onFocus={() => setSearching(search.trim().length !== 0)}
           ref={searchBarRef}
         />
         {search.length > 0 && (
@@ -87,11 +89,30 @@ function NavSearch() {
       </div>
       {searching && (
         <div className="flex gap-3 flex-wrap absolute top-full p-3 bg-zinc-300 dark:bg-zinc-900 rounded-b w-full">
-          {displayed.slice(0, 8).map((game) => (
-            <GameCard key={game.id} game={game} search={true} />
-          ))}
+          {displayed.length > 0 ? (
+            displayed
+              .slice(0, 8)
+              .map((game) => (
+                <GameCard key={game.id} game={game} search={true} />
+              ))
+          ) : (
+            <div className="flex gap-x-3 justify-center pb-2 text-sm w-full">
+              Nothing found...
+              <span
+                className="text-primary underline cursor-pointer"
+                onClick={() => setReporting(true)}
+              >
+                Request a game
+              </span>
+            </div>
+          )}
         </div>
       )}
+      <AnimatePresence>
+        {reporting && (
+          <Report type={1} user={user} close={() => setReporting(false)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

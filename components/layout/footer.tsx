@@ -1,3 +1,9 @@
+"use client";
+
+import type { User } from "@/generated/prisma/client";
+import { AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import Report from "../modals/report";
 import Logo from "./logo";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +14,9 @@ const footerLinkStyles =
 const footerColumnTitleStyles =
   "text-zinc-800 dark:text-zinc-100 mb-2.5 font-bold text-base";
 
-function Footer() {
+function Footer({ user }: { user?: User }) {
+  const [reporting, setReporting] = useState<boolean>(false);
+
   return (
     <footer className="border-t border-zinc-700 py-12 px-5 md:px-20 lg:px-[calc(50%-550px)]  flex flex-wrap md:flex-nowrap gap-y-15 justify-between items-start gap-x-15 mt-12 text-sm">
       <div className={footerColumnStyles}>
@@ -69,26 +77,25 @@ function Footer() {
       <div className={footerColumnStyles}>
         <h2 className={footerColumnTitleStyles}>MacVG Information</h2>
         <a
-          href="https://mac-web.github.io/macblog/#/apps/macvg"
+          href="https://macweb.app/apps/macvg"
           className={footerLinkStyles}
           target="_blank"
         >
           About
         </a>
         <a
-          href="https://mac-web.github.io/macblog/#/apps/macvg/updates"
+          href="https://macweb.app/apps/macvg/updates"
           className={footerLinkStyles}
           target="_blank"
         >
           Updates
         </a>
-        <a
-          href="https://forms.gle/UpHgbAmLtUPCD5bs8"
-          className={footerLinkStyles}
-          target="_blank"
+        <div
+          onClick={() => setReporting(true)}
+          className={footerLinkStyles + " cursor-pointer"}
         >
           Feedback
-        </a>
+        </div>
       </div>
       <div className={footerColumnStyles}>
         <h2 className={footerColumnTitleStyles}>MacWeb Apps</h2>
@@ -107,25 +114,18 @@ function Footer() {
           MacLearn
         </a>
         <a
-          href="https://mac-web.github.io/macideas/"
+          href="https://macideas.macweb.app"
           className={footerLinkStyles}
           target="_blank"
         >
           MacIdeas
         </a>
         <a
-          href="https://mac-web.github.io/mactools/"
+          href="https://macforms.macweb.app"
           className={footerLinkStyles}
           target="_blank"
         >
-          MacTools
-        </a>
-        <a
-          href="https://mac-web.github.io/macblog/"
-          className={footerLinkStyles}
-          target="_blank"
-        >
-          MacBlog
+          MacForms
         </a>
       </div>
       <div className={footerColumnStyles}>
@@ -181,6 +181,11 @@ function Footer() {
           </a>
         </div>
       </div>
+      <AnimatePresence>
+        {reporting && (
+          <Report type={6} user={user} close={() => setReporting(false)} />
+        )}
+      </AnimatePresence>
     </footer>
   );
 }

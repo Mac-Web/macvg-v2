@@ -13,7 +13,7 @@ async function Page() {
   const gamesData = await games.json();
 
   return (
-    <div>
+    <div className="px-5 md:px-20 lg:px-[calc(50%-550px)]">
       <Hero
         title="Recent Games"
         description="With the Recent tab, you can quickly access the games you've recently played, making it easy to jump right back and continue playing them without browsing through every game to find them!"
