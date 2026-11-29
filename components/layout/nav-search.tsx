@@ -3,7 +3,7 @@
 import { GameType } from "@/types/Game";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { usePathname } from "next/navigation";
-import GameCard from "./GameCard";
+import GameCard from "../ui/game-card";
 import Image from "next/image";
 
 function NavSearch() {
@@ -11,7 +11,9 @@ function NavSearch() {
   const [search, setSearch] = useState<string>("");
   const [searching, setSearching] = useState<boolean>(false);
   const displayed = useMemo<GameType[]>(() => {
-    return games.filter((game) => game.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+    return games.filter((game) =>
+      game.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+    );
   }, [games, search]);
   const searchGamesRef = useRef<HTMLDivElement>(null);
   const searchBarRef = useRef<HTMLInputElement>(null);
@@ -51,7 +53,7 @@ function NavSearch() {
 
   return (
     <div
-      className={`flex-1 bg-gray-300 dark:bg-gray-900 ${searching ? "rounded-t" : "rounded"} mx-2 relative`}
+      className={`flex-1 bg-zinc-300 dark:bg-zinc-900 ${searching ? "rounded-t" : "rounded"} mx-2 relative`}
       ref={searchGamesRef}
     >
       <div className="flex gap-x-2 items-center pr-2">
@@ -61,22 +63,30 @@ function NavSearch() {
           value={search}
           placeholder="Search 500+ games"
           onChange={(e) => setSearch(e.target.value)}
-          onFocus={() => setSearching(search.trim().length !== 0 && displayed.length > 0)}
+          onFocus={() =>
+            setSearching(search.trim().length !== 0 && displayed.length > 0)
+          }
           ref={searchBarRef}
         />
         {search.length > 0 && (
           <div
-            className="flex items-center justify-center hover:bg-gray-300 hover:dark:bg-gray-800 rounded cursor-pointer 
+            className="flex items-center justify-center hover:bg-zinc-300 hover:dark:bg-zinc-800 rounded cursor-pointer 
                   duration-300 w-7.5 h-7.5"
             title="Clear search"
             onClick={handleClear}
           >
-            <Image className="invert dark:invert-0" src="/icons/ui/close.svg" alt="Clear search" width={15} height={15} />
+            <Image
+              className="invert dark:invert-0"
+              src="/icons/ui/close.svg"
+              alt="Clear search"
+              width={15}
+              height={15}
+            />
           </div>
         )}
       </div>
       {searching && (
-        <div className="flex gap-3 flex-wrap absolute top-full p-3 bg-gray-300 dark:bg-gray-900 rounded-b w-full">
+        <div className="flex gap-3 flex-wrap absolute top-full p-3 bg-zinc-300 dark:bg-zinc-900 rounded-b w-full">
           {displayed.slice(0, 8).map((game) => (
             <GameCard key={game.id} game={game} search={true} />
           ))}

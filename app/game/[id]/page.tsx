@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { GameType } from "@/types/Game";
-import GameFrame from "./GameFrame";
-import Comments from "./Comments";
+import GameFrame from "@/components/game/game-card";
+import Comments from "@/components/game/comments";
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
   const { id } = await params;
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
 }
 
 const gameInfoSectionStyles =
-  "bg-gray-300 dark:bg-gray-800 rounded py-4 px-7 text-gray-700 dark:text-gray-300 text-lg leading-7 flex flex-col gap-y-2";
+  "bg-zinc-300 dark:bg-zinc-800 rounded py-4 px-7 text-zinc-700 dark:text-zinc-300 text-lg leading-7 flex flex-col gap-y-2";
 
 async function Page({ params }: { params: { id: string } }) {
   const { id } = await params;
@@ -71,13 +71,17 @@ async function Page({ params }: { params: { id: string } }) {
           <div className="flex flex-col gap-y-5">
             {!game.about.includes("Oops") && (
               <div className={gameInfoSectionStyles}>
-                <h3 className="text-black dark:text-white font-bold text-xl">About</h3>
+                <h3 className="text-black dark:text-white font-bold text-xl">
+                  About
+                </h3>
                 <p>{game.about}</p>
               </div>
             )}
             {!game.controls.includes("Still working on this one O_O") && (
               <div className={gameInfoSectionStyles}>
-                <h3 className="text-black dark:text-white font-bold text-xl">Controls</h3>
+                <h3 className="text-black dark:text-white font-bold text-xl">
+                  Controls
+                </h3>
                 <ul className="list-inside list-[square]">
                   {game.controls.map((control: string, index: number) => (
                     <li key={index}>{control}</li>
@@ -86,7 +90,9 @@ async function Page({ params }: { params: { id: string } }) {
               </div>
             )}
             <div className={gameInfoSectionStyles}>
-              <h3 className="text-black dark:text-white font-bold text-xl">Game Information</h3>
+              <h3 className="text-black dark:text-white font-bold text-xl">
+                Game Information
+              </h3>
               <ul className="list-inside list-[square]">
                 <li>Developer: {game.dev}</li>
                 <li>Category: {renderCategory(game.category)}</li>

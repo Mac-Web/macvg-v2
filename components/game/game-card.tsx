@@ -4,9 +4,10 @@ import { GameType } from "@/types/Game";
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import Modal from "@/components/ui/Modal";
+import Modal from "@/components/ui/modal";
 
-const toolbarIconStyles = "w-5 duration-300 cursor-pointer invert dark:invert-0 hover:scale-120";
+const toolbarIconStyles =
+  "w-5 duration-300 cursor-pointer invert dark:invert-0 hover:scale-120";
 
 function GameFrame({ game }: { game: GameType }) {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -52,7 +53,10 @@ function GameFrame({ game }: { game: GameType }) {
       gameActive.current = false;
     };
     const focusInterval = setInterval(() => {
-      if (gameActive.current && document.activeElement !== gameIFrameRef.current) {
+      if (
+        gameActive.current &&
+        document.activeElement !== gameIFrameRef.current
+      ) {
         if (gameIFrameRef.current) gameIFrameRef.current.focus();
       }
     }, 1000);
@@ -62,8 +66,14 @@ function GameFrame({ game }: { game: GameType }) {
 
     return () => {
       if (gameFrameRef.current) {
-        gameFrameRef.current.removeEventListener("mouseenter", handleMouseEnter);
-        gameFrameRef.current.removeEventListener("mouseleave", handleMouseLeave);
+        gameFrameRef.current.removeEventListener(
+          "mouseenter",
+          handleMouseEnter,
+        );
+        gameFrameRef.current.removeEventListener(
+          "mouseleave",
+          handleMouseLeave,
+        );
       }
       clearInterval(focusInterval);
     };
@@ -84,7 +94,9 @@ function GameFrame({ game }: { game: GameType }) {
   }, [recents]);
 
   useEffect(() => {
-    const existingFavorites = JSON.parse(localStorage.getItem("macvg-favorites")!);
+    const existingFavorites = JSON.parse(
+      localStorage.getItem("macvg-favorites")!,
+    );
     setFavorited(existingFavorites.includes(game.id));
     setRecents([...recents.filter((recent) => recent !== game.id), game.id]);
   }, [game.id]);
@@ -117,16 +129,22 @@ function GameFrame({ game }: { game: GameType }) {
       ref={gameFrameRef}
     >
       <iframe
-        className={`bg-gray-100 dark:bg-gray-900 m-0 p-0 w-full ${
+        className={`bg-zinc-100 dark:bg-zinc-900 m-0 p-0 w-full ${
           isFullscreen ? "h-[calc(100vh-45px)]" : "h-125"
         } border-0 m-0 p-0`}
         src={game.link}
         ref={gameIFrameRef}
         tabIndex={-1}
       ></iframe>
-      <div className="bg-gray-300 dark:bg-gray-800 h-11 text-lg font-bold flex justify-between items-center px-7">
+      <div className="bg-zinc-300 dark:bg-zinc-800 h-11 text-lg font-bold flex justify-between items-center px-7">
         <div className="text-black dark:text-white flex items-center gap-x-2">
-          <Image src={game.link + game.thumb} alt="Game icon" width={40} height={40} className="bg-white rounded" />
+          <Image
+            src={game.link + game.thumb}
+            alt="Game icon"
+            width={40}
+            height={40}
+            className="bg-white rounded"
+          />
           <h2>{game.name}</h2>
         </div>
         <div className="flex gap-x-7">
@@ -139,7 +157,9 @@ function GameFrame({ game }: { game: GameType }) {
             height={25}
             onClick={() => {
               if (favorited) {
-                setFavorites(favorites.filter((favorite) => favorite !== game.id));
+                setFavorites(
+                  favorites.filter((favorite) => favorite !== game.id),
+                );
               } else {
                 setFavorites([...favorites, game.id]);
               }
@@ -163,7 +183,12 @@ function GameFrame({ game }: { game: GameType }) {
               alt="Downlaod icon"
               width={25}
               height={25}
-              onClick={() => window.open(`https://macvg-games.github.io/zips/game${game.id}.zip`, "_blank")}
+              onClick={() =>
+                window.open(
+                  `https://macvg-games.github.io/zips/game${game.id}.zip`,
+                  "_blank",
+                )
+              }
             />
           )}
           <Image
@@ -173,7 +198,9 @@ function GameFrame({ game }: { game: GameType }) {
             alt="Report icon"
             width={25}
             height={25}
-            onClick={() => window.open("https://forms.gle/GuqaHAETBs4bJtsF6", "_blank")}
+            onClick={() =>
+              window.open("https://forms.gle/GuqaHAETBs4bJtsF6", "_blank")
+            }
           />
           <Image
             className={toolbarIconStyles}
@@ -189,10 +216,12 @@ function GameFrame({ game }: { game: GameType }) {
       <AnimatePresence>
         {shareModalOpen && (
           <Modal close={() => setShareModalOpen(false)}>
-            <h2 className="text-black dark:text-white text-2xl text-center font-bold">Share Game</h2>
-            <p className="text-gray-700 dark:text-gray-300">
-              Link copied! Send the game link to anyone via email, social media, or more to share the fun and enjoy the fun
-              together!
+            <h2 className="text-black dark:text-white text-2xl text-center font-bold">
+              Share Game
+            </h2>
+            <p className="text-zinc-700 dark:text-zinc-300">
+              Link copied! Send the game link to anyone via email, social media,
+              or more to share the fun and enjoy the fun together!
             </p>
           </Modal>
         )}

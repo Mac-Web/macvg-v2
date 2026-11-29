@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { GameType } from "@/types/Game";
-import Hero from "@/components/layout/Hero";
-import GameCard from "@/components/ui/GameCard";
+import Hero from "@/components/layout/hero";
+import GameCard from "@/components/ui/game-card";
 
 export const metadata: Metadata = {
   title: "New Games | MacVG",

@@ -2,11 +2,12 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import NavSearch from "../ui/NavSearch";
-import Logo from "./Logo";
+import NavSearch from "./nav-search";
+import Logo from "./logo";
 import Link from "next/link";
 
-const navLinkStyles = "text-gray-800 dark:text-gray-300 transition-colors p-2.5 hover:text-primary";
+const navLinkStyles =
+  "text-zinc-800 dark:text-zinc-300 transition-colors p-2.5 hover:text-primary";
 
 function cloak(cloaker?: object) {
   const savedCloaker = localStorage.getItem("macvg-cloaker");
@@ -16,7 +17,8 @@ function cloak(cloaker?: object) {
       document.title = name;
       if (icon) {
         console.log(Array(document.getElementsByTagName("link"))[0]);
-        (document.querySelector('[rel="icon"]')! as HTMLLinkElement).href = icon;
+        (document.querySelector('[rel="icon"]')! as HTMLLinkElement).href =
+          icon;
       }
     }, 100);
   }
@@ -30,7 +32,10 @@ function Nav({ children }: { children: React.ReactNode }) {
     if (savedTheme) {
       const { primary, primaryHover, secondary } = JSON.parse(savedTheme);
       document.documentElement.style.setProperty("--primary", primary);
-      document.documentElement.style.setProperty("--primary-hover", primaryHover);
+      document.documentElement.style.setProperty(
+        "--primary-hover",
+        primaryHover,
+      );
       document.documentElement.style.setProperty("--secondary", secondary);
     }
     const cloakerListener = (e: any) => {
@@ -48,13 +53,13 @@ function Nav({ children }: { children: React.ReactNode }) {
 
   return (
     <nav
-      className="flex items-center justify-between gap-x-2 border-b border-gray-700 px-5 md:px-20 lg:px-[calc(50%-550px)] h-17 z-50 
-    sticky top-0 bg-gray-200 dark:bg-gray-950"
+      className="flex items-center justify-between gap-x-2 border-b border-zinc-700 px-5 md:px-20 lg:px-[calc(50%-550px)] h-17 z-50 
+    sticky top-0 bg-zinc-200 dark:bg-zinc-950"
     >
       <Link
         href="/"
         className="flex items-center gap-x-2 text-black dark:text-white text-lg duration-300 pr-5 py-2 font-bold
-       hover:text-shadow-gray-400 hover:text-shadow-sm"
+       hover:text-shadow-zinc-400 hover:text-shadow-sm"
         scroll={true}
       >
         <Logo /> MacVG

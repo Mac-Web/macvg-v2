@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Hero from "@/components/layout/Hero";
-import RecentGames from "./RecentGames";
+import Hero from "@/components/layout/hero";
+import Games from "./games";
 
 export const metadata: Metadata = {
   title: "Recent Games | MacVG",
@@ -18,7 +18,7 @@ async function Page() {
         title="Recent Games"
         description="With the Recent tab, you can quickly access the games you've recently played, making it easy to jump right back and continue playing them without browsing through every game to find them!"
       />
-      <RecentGames games={gamesData.games} />
+      <Games games={gamesData.games} />
     </div>
   );
 }

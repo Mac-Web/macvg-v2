@@ -4,7 +4,7 @@ import type { User } from "@/generated/prisma/client";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { likeComment } from "./actions";
+import { likeComment } from "@/app/game/[id]/actions";
 
 type LikeCommentProps = {
   user?: User;

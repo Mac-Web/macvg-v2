@@ -10,7 +10,7 @@ const colors: Record<string, number[]> = {
   purple: [270, 85, 40],
 };
 
-function ThemeDropdown() {
+function Theme() {
   const [theme, setTheme] = useState<string>("");
 
   useEffect(() => {
@@ -28,17 +28,27 @@ function ThemeDropdown() {
       const primaryHover = `${colors[theme][0]} ${colors[theme][1]}% ${colors[theme][2] - 5}%`;
       const secondary = `${colors[theme][0] + 30} ${colors[theme][1]}% ${colors[theme][2]}%`;
       document.documentElement.style.setProperty("--primary", primary);
-      document.documentElement.style.setProperty("--primary-hover", primaryHover);
+      document.documentElement.style.setProperty(
+        "--primary-hover",
+        primaryHover,
+      );
       document.documentElement.style.setProperty("--secondary", secondary);
-      const themes: Record<string, string> = { theme, primary, primaryHover, secondary };
+      const themes: Record<string, string> = {
+        theme,
+        primary,
+        primaryHover,
+        secondary,
+      };
       localStorage.setItem("macvg-themes", JSON.stringify(themes));
-      window.dispatchEvent(new CustomEvent("theme-change", { detail: { theme } }));
+      window.dispatchEvent(
+        new CustomEvent("theme-change", { detail: { theme } }),
+      );
     }
   }, [theme]);
 
   return (
     <select
-      className="bg-gray-200 dark:bg-gray-950 border-2 border-gray-700 text-black dark:text-white rounded-lg text-lg cursor-pointer outline-none py-2 appearance-none w-25 text-center duration-300 hover:bg-gray-300 hover:dark:bg-gray-900"
+      className="bg-zinc-200 dark:bg-zinc-950 border-2 border-zinc-700 text-black dark:text-white rounded-lg text-lg cursor-pointer outline-none py-2 appearance-none w-25 text-center duration-300 hover:bg-zinc-300 hover:dark:bg-zinc-900"
       value={theme}
       onChange={(e) => setTheme(e.target.value)}
     >
@@ -51,4 +61,4 @@ function ThemeDropdown() {
   );
 }
 
-export default ThemeDropdown;
+export default Theme;

@@ -1,5 +1,5 @@
-import Hero from "@/components/layout/Hero";
-import HomeGames from "./HomeGames";
+import Hero from "@/components/layout/hero";
+import Games from "./games";
 
 export default function Home() {
   return (
@@ -8,7 +8,7 @@ export default function Home() {
         title="Welcome to MacVG!"
         description="Fun, redefined: hundreds of free online games. Endless fun. Infinite possibilities."
       />
-      <HomeGames />
+      <Games />
     </div>
   );
 }

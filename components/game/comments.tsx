@@ -1,10 +1,10 @@
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import CommentField from "./CommentField";
-import LikeComment from "./LikeComment";
+import CommentField from "./comment-field";
+import LikeComment from "./like-comment";
 
 const gameInfoSectionStyles =
-  "bg-gray-300 dark:bg-gray-800 rounded py-4 px-7 text-gray-700 dark:text-gray-300 text-lg leading-7 flex flex-col gap-y-2";
+  "bg-zinc-300 dark:bg-zinc-800 rounded py-4 px-7 text-zinc-700 dark:text-zinc-300 text-lg leading-7 flex flex-col gap-y-2";
 
 async function Comments({ id }: { id: number }) {
   const session = await getSession();
@@ -32,7 +32,7 @@ async function Comments({ id }: { id: number }) {
               return (
                 <div
                   key={comment.id}
-                  className="bg-gray-200 dark:bg-gray-700 rounded py-4 px-6 flex flex-col gap-y-2"
+                  className="bg-zinc-200 dark:bg-zinc-700 rounded py-4 px-6 flex flex-col gap-y-2"
                 >
                   <div className="text-base flex items-center">
                     <span className="text-black dark:text-white font-bold">

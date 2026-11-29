@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import Theme from "./Theme";
-import Nav from "@/components/layout/Nav";
-import Footer from "@/components/layout/Footer";
-import User from "@/components/ui/User";
+import Theme from "./theme";
+import Nav from "@/components/layout/nav";
+import Footer from "@/components/layout/footer";
+import User from "@/components/ui/user";
 import "./globals.css";
 
 const inter = Inter({

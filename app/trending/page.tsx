@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { GameType } from "@/types/Game";
-import Hero from "@/components/layout/Hero";
-import TrendingGame from "./TrendingGame";
+import Hero from "@/components/layout/hero";
+import Games from "./games";
 
 export const metadata: Metadata = {
   title: "Trending Games | MacVG",
@@ -24,7 +24,7 @@ async function Page() {
       />
       <div className="flex flex-col gap-y-10 items-center">
         {newGames.map((game: GameType, i: number) => {
-          return <TrendingGame key={game.id} game={game} i={i} />;
+          return <Games key={game.id} game={game} i={i} />;
         })}
       </div>
     </div>

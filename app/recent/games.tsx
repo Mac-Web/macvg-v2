@@ -2,9 +2,9 @@
 
 import type { GameType } from "@/types/Game";
 import { useMemo, useState } from "react";
-import GameCard from "@/components/ui/GameCard";
+import GameCard from "@/components/ui/game-card";
 
-function RecentGames({ games }: { games: GameType[] }) {
+function Games({ games }: { games: GameType[] }) {
   const [recents, setRecents] = useState<number[]>(() => {
     if (typeof window !== "undefined") {
       return JSON.parse(localStorage.getItem("macvg-recents")!) || [];
@@ -13,11 +13,17 @@ function RecentGames({ games }: { games: GameType[] }) {
     }
   });
   const recentGames = useMemo<GameType[]>(() => {
-    return recents.map((recent) => games.find((game) => game.id === recent)!).reverse();
+    return recents
+      .map((recent) => games.find((game) => game.id === recent)!)
+      .reverse();
   }, [games, recents]);
 
   function handleClear() {
-    if (confirm("Are you sure you want to clear all your recent games? This action cannot be undone.")) {
+    if (
+      confirm(
+        "Are you sure you want to clear all your recent games? This action cannot be undone.",
+      )
+    ) {
       localStorage.removeItem("macvg-recents");
       setRecents([]);
     }
@@ -26,7 +32,10 @@ function RecentGames({ games }: { games: GameType[] }) {
   return (
     <>
       {recentGames.length > 0 && (
-        <div className="text-center underline cursor-pointer mb-5" onClick={handleClear}>
+        <div
+          className="text-center underline cursor-pointer mb-5"
+          onClick={handleClear}
+        >
           Clear recent games
         </div>
       )}
@@ -37,8 +46,9 @@ function RecentGames({ games }: { games: GameType[] }) {
           })
         ) : (
           <div className="px-5 md:px-20 lg:px-[calc(50%-550px)] text-center">
-            You haven&apos;t played any games on MacVG yet! Browse our collection of the best online games on the homepage or from
-            the tabs above!
+            You haven&apos;t played any games on MacVG yet! Browse our
+            collection of the best online games on the homepage or from the tabs
+            above!
           </div>
         )}
       </div>
@@ -46,4 +56,4 @@ function RecentGames({ games }: { games: GameType[] }) {
   );
 }
 
-export default RecentGames;
+export default Games;

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { GameType } from "@/types/Game";
-import Hero from "@/components/layout/Hero";
-import ThemeDropdown from "./ThemeDropdown";
-import AboutBlank from "./AboutBlank";
-import Cloak from "./Cloak";
-import Delete from "./Delete";
+import Hero from "@/components/layout/hero";
+import Theme from "@/components/settings/theme";
+import AboutBlank from "@/components/settings/about-blank";
+import Cloak from "@/components/settings/cloak";
+import Delete from "@/components/settings/delete";
 
 export const metadata: Metadata = {
   title: "Settings | MacVG",
@@ -13,12 +12,6 @@ export const metadata: Metadata = {
 };
 
 async function Page() {
-  const games = await fetch(process.env.NEXT_PUBLIC_ROOT_URL + "/games.json");
-  const gamesData = await games.json();
-  const newGames = gamesData.games
-    .filter((game: GameType) => game.trending)
-    .sort((a: GameType, b: GameType) => b.trending! - a.trending!);
-
   return (
     <div>
       <Hero
@@ -27,8 +20,10 @@ async function Page() {
       />
       <div className="flex flex-col gap-y-10 items-center">
         <div className="flex flex-col items-center gap-y-7 w-full">
-          <h2 className="text-black dark:text-white text-2xl font-bold">Themes</h2>
-          <ThemeDropdown />
+          <h2 className="text-black dark:text-white text-2xl font-bold">
+            Themes
+          </h2>
+          <Theme />
         </div>
         <Cloak />
         <AboutBlank />
