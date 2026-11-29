@@ -1,15 +1,14 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import SignInBtn from "./SignInBtn";
 import NavUser from "./NavUser";
+import { getSession } from "@/lib/auth";
 
 async function User() {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
 
   if (!session) {
     return <SignInBtn />;
   } else {
-    return <NavUser user={session.user}>hi</NavUser>;
+    return <NavUser user={session.user} />;
   }
 }
 

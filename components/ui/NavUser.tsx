@@ -1,23 +1,18 @@
 "use client";
 
-import { Session } from "next-auth";
-import { signOut } from "next-auth/react";
+import type { User } from "@/generated/prisma/client";
 import { useState, useEffect, useRef } from "react";
 import { FaUser } from "react-icons/fa";
 import { MdLogout, MdLightMode, MdDarkMode } from "react-icons/md";
 import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import Image from "next/image";
+import { authClient } from "@/lib/auth-client";
 
 const menuOptionStyles =
   "flex gap-x-3 items-center text-gray-800 dark:text-gray-100 py-2 px-3 hover:bg-gray-200 dark:hover:bg-gray-800 cursor-pointer duration-300 rounded group";
 
-type NavUserProps = {
-  children: React.ReactNode;
-  user: Session["user"];
-};
-
-function NavUser({ children, user }: NavUserProps) {
+function NavUser({ user }: { user: User }) {
   //TODO: pass in credentials pfp from navicon child server component that fetches pfp data from backend
 
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
@@ -44,14 +39,31 @@ function NavUser({ children, user }: NavUserProps) {
         onClick={() => setMenuOpen(true)}
       >
         {user?.image ? (
-          <Image src={user.image} alt="Avatar" title="Avatar" width={40} height={40} />
+          <Image
+            src={user.image}
+            alt="Avatar"
+            title="Avatar"
+            width={40}
+            height={40}
+          />
         ) : (
-          <Image src="/icons/profile/user.svg" alt="Avatar" title="Avatar" width={40} height={40} />
+          <Image
+            src="/icons/profile/user.svg"
+            alt="Avatar"
+            title="Avatar"
+            width={40}
+            height={40}
+          />
         )}
       </motion.div>
       {menuOpen && (
-        <div className="absolute right-0 top-[120%] flex flex-col rounded-lg p-2 bg-gray-100 dark:bg-gray-900 w-35" ref={menuRef}>
-          <div className={`${menuOptionStyles} font-bold hover:bg-gray-100!  dark:hover:bg-gray-900! cursor-default!`}>
+        <div
+          className="absolute right-0 top-[120%] flex flex-col rounded-lg p-2 bg-gray-100 dark:bg-gray-900 w-35"
+          ref={menuRef}
+        >
+          <div
+            className={`${menuOptionStyles} font-bold hover:bg-gray-100!  dark:hover:bg-gray-900! cursor-default!`}
+          >
             {user?.name}
           </div>
           <a
@@ -59,19 +71,37 @@ function NavUser({ children, user }: NavUserProps) {
             className={`${menuOptionStyles} group`}
             onClick={() => setMenuOpen(false)}
           >
-            <FaUser size={20} className="group-hover:scale-120 group-hover:-translate-y-1 duration-300" />
+            <FaUser
+              size={20}
+              className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
+            />
             Profile
           </a>
-          <div className={menuOptionStyles} onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+          <div
+            className={menuOptionStyles}
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+          >
             {theme === "light" ? (
-              <MdLightMode size={20} className="group-hover:scale-120 group-hover:-translate-y-1 duration-300" />
+              <MdLightMode
+                size={20}
+                className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
+              />
             ) : (
-              <MdDarkMode size={20} className="group-hover:scale-120 group-hover:-translate-y-1 duration-300" />
+              <MdDarkMode
+                size={20}
+                className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
+              />
             )}
             Theme
           </div>
-          <div className={menuOptionStyles} onClick={() => signOut()}>
-            <MdLogout className="group-hover:scale-120 group-hover:-translate-y-1 duration-300" size={20} />
+          <div
+            className={menuOptionStyles}
+            onClick={async () => await authClient.signOut()}
+          >
+            <MdLogout
+              className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
+              size={20}
+            />
             Log out
           </div>
         </div>

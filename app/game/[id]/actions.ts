@@ -1,47 +1,41 @@
 "use server";
 
-import type { CommentType } from "@/types/Game";
-import { dbConnect } from "@/lib/db";
-import { Game } from "@/models/Game";
+import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/auth";
 
-type NewCommentType = {
-  userName: string;
-  content: string;
-  userID?: string;
-  date: Date;
-};
-
-export async function createComment(content: string, name: string, gameID: number, userID?: string) {
+export async function createComment(
+  content: string,
+  name: string,
+  gameId: number,
+) {
   try {
-    await dbConnect();
-    const newComment: NewCommentType = { userName: name, content: content, date: new Date() };
-    if (userID) newComment.userID = userID;
-    const existingGame = await Game.findOne({ gameID });
-    const newComments = [...existingGame.comments, newComment];
-    await Game.findOneAndUpdate({ gameID }, { comments: newComments });
-    revalidatePath(`/game/${gameID}`);
+    const session = await getSession();
+    if (session) {
+      await prisma.gameComment.create({
+        data: { name, content, gameId, userId: session.user.id },
+      });
+      revalidatePath(`/game/${gameId}`);
+    }
   } catch (err) {
     console.error(err);
   }
 }
 
-export async function likeComment(liking: boolean, name: string, id: string, gameID: number) {
+export async function likeComment(id: string, gameId: number, liking: boolean) {
   try {
-    await dbConnect();
-    const existingGame = await Game.findOne({ gameID });
-    const existingComments = [...existingGame.comments];
-    const newComments = existingComments.map((comment: CommentType) => {
-      if (comment._id.toString() === id) {
-        if (liking) {
-          comment.likes.push(name);
-        } else {
-          comment.likes = comment.likes.filter((like) => like !== name);
-        }
-      }
-      return comment;
-    });
-    await Game.findOneAndUpdate({ gameID }, { comments: newComments });
+    const session = await getSession();
+    if (session) {
+      await prisma.gameComment.update({
+        where: { id },
+        data: {
+          likes: liking
+            ? { connect: { id: session.user.id } }
+            : { disconnect: { id: session.user.id } },
+        },
+      });
+      revalidatePath(`/game/${gameId}`);
+    }
   } catch (err) {
     console.error(err);
   }
