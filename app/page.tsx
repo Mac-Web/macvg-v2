@@ -1,5 +1,6 @@
 import Hero from "@/components/layout/Hero";
 import HomeGames from "./HomeGames";
+import Banner from "@/components/Banner";
 
 export default function Home() {
   return (
@@ -8,6 +9,9 @@ export default function Home() {
         title="Welcome to MacVG!"
         description="Fun, redefined: hundreds of free online games. Endless fun. Infinite possibilities."
       />
+      <div className="w-full flex justify-center">
+        <Banner />
+      </div>
       <HomeGames />
     </div>
   );
