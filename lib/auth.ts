@@ -12,7 +12,9 @@ export async function getSession() {
 
   const existingSession = await prisma.session.findUnique({
     where: { token },
-    include: { user: true },
+    include: {
+      user: { include: { macvgProfile: true, macvgAchievements: true } },
+    },
   });
 
   if (!existingSession || existingSession.expiresAt < new Date()) {

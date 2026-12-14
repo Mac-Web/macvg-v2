@@ -39,10 +39,15 @@ model User {
     macIdeasSettings   MacIdeasSettings?
     macLearnFavorites  MacLearnArticle[]
 
-    favoriteGames Int[]
-    gameComments  GameComment[]
-    likedComments GameComment[] @relation(name: "likes")
-    macvgReports  MacvgReport[]
+    favoriteGames     Int[]
+    gameComments      GameComment[]
+    likedComments     GameComment[]      @relation(name: "likes")
+    macvgReports      MacvgReport[]
+    macvgAchievements MacvgAchievement[]
+    profileId         String?
+    macvgProfile      MacvgProfile?
+    macvgFollowers    User[]             @relation(name: "follows")
+    macvgFollowing    User[]             @relation(name: "follows")
 
     @@map("user")
 }
@@ -343,4 +348,32 @@ model MacvgReport {
     user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
     createdAt DateTime @default(now())
+}
+
+model MacvgProfile {
+    id       String   @id @default(uuid())
+    username String?
+    about    String?
+    pronouns String?
+    location String?
+    website  String?
+    banner   String?
+    socials  String[]
+
+    userId String @unique
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MacvgAchievement {
+    id          String @id @default(uuid())
+    name        String
+    description String
+    icon        String
+
+    userId String
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    createdAt DateTime @default(now())
+
+    @@unique([name, userId])
 }

@@ -3,6 +3,7 @@
 import type { User } from "@/generated/prisma/client";
 import { useState, useEffect, useRef } from "react";
 import { FaFlag, FaUser } from "react-icons/fa";
+import { FaGear } from "react-icons/fa6";
 import { AnimatePresence } from "framer-motion";
 import { MdLogout, MdLightMode, MdDarkMode } from "react-icons/md";
 import { motion } from "framer-motion";
@@ -10,6 +11,7 @@ import { useTheme } from "next-themes";
 import { authClient } from "@/lib/auth-client";
 import Report from "../modals/report";
 import Image from "next/image";
+import Link from "next/link";
 
 const menuOptionStyles =
   "flex gap-x-3 items-center text-zinc-800 dark:text-zinc-100 py-2 px-3 hover:bg-zinc-200 dark:hover:bg-zinc-800 cursor-pointer duration-300 rounded group";
@@ -79,8 +81,8 @@ function NavUser({ user }: { user: User }) {
             >
               {user?.name}
             </div>
-            <a
-              href={`${process.env.NEXT_PUBLIC_AUTH_URL}/profile`}
+            <Link
+              href="/profile"
               className={`${menuOptionStyles} group`}
               onClick={() => setMenuOpen(false)}
             >
@@ -89,6 +91,17 @@ function NavUser({ user }: { user: User }) {
                 className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
               />
               Profile
+            </Link>
+            <a
+              href={`${process.env.NEXT_PUBLIC_AUTH_URL}/profile`}
+              className={`${menuOptionStyles} group`}
+              onClick={() => setMenuOpen(false)}
+            >
+              <FaGear
+                size={20}
+                className="group-hover:scale-120 group-hover:-translate-y-1 duration-300"
+              />
+              Account
             </a>
             <div
               className={menuOptionStyles}

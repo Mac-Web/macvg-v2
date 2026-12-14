@@ -209,6 +209,7 @@ function GameFrame({ game, favoritedData, user }: GameFrameProps) {
               }
             />
           )}
+          {/* TODO: add rating system */}
           <Image
             className={toolbarIconStyles}
             title="Report issues"
