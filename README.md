@@ -12,7 +12,7 @@ MacVG is the best gaming platform with 450+ free online games and a ton of featu
 
 This is the open source repository for the second major version of this site, which was completely rewritten from scratch in Next.js, TypeScript, Postgres, and Tailwind to incorporate fullstack features and a fresh redesign! This means new social features like accounts, comments, leaderboards, profiles, and more will be coming to the site in the near future :D
 
-⚠️ The preview site [here](https://macvg.macweb.app) is still in development, so expect some bugs and unimplemented features.
+⚠️ The preview site [here](https://macvg.macweb.app) will undergo a major update soon, so expect some bugs and unimplemented features.
 
 ## What is MacVG?
 
