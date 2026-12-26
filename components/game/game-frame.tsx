@@ -4,7 +4,13 @@ import type { User } from "@/generated/prisma/client";
 import type { GameType } from "@/types/Game";
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
-import { favoriteGame } from "@/app/game/[id]/actions";
+import { favoriteGame, likeComment, likeGame } from "@/app/game/[id]/actions";
+import {
+  MdThumbDown,
+  MdThumbDownOffAlt,
+  MdThumbUp,
+  MdThumbUpOffAlt,
+} from "react-icons/md";
 import Report from "../modals/report";
 import Image from "next/image";
 import Modal from "@/components/ui/modal";
@@ -16,9 +22,17 @@ interface GameFrameProps {
   game: GameType;
   favoritedData?: boolean;
   user?: User;
+  liked: boolean | null;
+  percent: number | null;
 }
 
-function GameFrame({ game, favoritedData, user }: GameFrameProps) {
+function GameFrame({
+  game,
+  favoritedData,
+  user,
+  liked,
+  percent,
+}: GameFrameProps) {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [shareModalOpen, setShareModalOpen] = useState<boolean>(false);
   const [recents, setRecents] = useState<number[]>(() => {
@@ -141,6 +155,17 @@ function GameFrame({ game, favoritedData, user }: GameFrameProps) {
     }
   }
 
+  async function handleLike(like: boolean) {
+    if (!user) {
+      window.open(
+        `${process.env.NEXT_PUBLIC_AUTH_URL}/?redirect=macvg`,
+        "_self",
+      );
+      return;
+    }
+    await likeGame(like, game.id);
+  }
+
   return (
     <div
       className={`w-full flex flex-col justify-center mb-7 ${isFullscreen ? "" : "rounded-lg"} overflow-hidden`}
@@ -166,6 +191,47 @@ function GameFrame({ game, favoritedData, user }: GameFrameProps) {
           <h2>{game.name}</h2>
         </div>
         <div className="flex gap-x-7">
+          <div className="text-xs flex items-center text-[#C8C8C8] gap-x-3">
+            {liked ? (
+              <MdThumbUp
+                className={toolbarIconStyles + " w-6"}
+                title="Like game"
+                size={25}
+                onClick={() => handleLike(true)}
+              />
+            ) : (
+              <MdThumbUpOffAlt
+                className={toolbarIconStyles + " w-6"}
+                title="Like game"
+                size={25}
+                onClick={() => handleLike(true)}
+              />
+            )}
+            <span
+              title={
+                percent !== null
+                  ? `${percent}% of raters liked this game`
+                  : "No one has rated this game yet"
+              }
+            >
+              {percent !== null ? percent + "%" : "-"}
+            </span>
+            {liked === false ? (
+              <MdThumbDown
+                className={toolbarIconStyles + " w-6"}
+                title="Dislike game"
+                size={25}
+                onClick={() => handleLike(false)}
+              />
+            ) : (
+              <MdThumbDownOffAlt
+                className={toolbarIconStyles + " w-6"}
+                title="Dislike game"
+                size={25}
+                onClick={() => handleLike(false)}
+              />
+            )}
+          </div>
           <Image
             className={toolbarIconStyles}
             title="Favorite game"
@@ -209,7 +275,6 @@ function GameFrame({ game, favoritedData, user }: GameFrameProps) {
               }
             />
           )}
-          {/* TODO: add rating system */}
           <Image
             className={toolbarIconStyles}
             title="Report issues"

@@ -48,6 +48,7 @@ model User {
     macvgProfile      MacvgProfile?
     macvgFollowers    User[]             @relation(name: "follows")
     macvgFollowing    User[]             @relation(name: "follows")
+    macvgLikes        MacvgLike[]
 
     @@map("user")
 }
@@ -376,4 +377,15 @@ model MacvgAchievement {
     createdAt DateTime @default(now())
 
     @@unique([name, userId])
+}
+
+model MacvgLike {
+    id     String  @id @default(uuid())
+    like   Boolean
+    gameId Int
+
+    userId String
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([gameId, userId])
 }

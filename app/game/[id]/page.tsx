@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { GameType } from "@/types/Game";
 import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import GameFrame from "@/components/game/game-frame";
 import Comments from "@/components/game/comments";
 
@@ -49,6 +50,24 @@ async function Page({ params }: { params: { id: string } }) {
   const favorited = session
     ? session.user.favoriteGames.includes(game.id)
     : undefined;
+  const liked = session
+    ? await prisma.macvgLike
+        .findUnique({
+          where: {
+            gameId_userId: { gameId: Number(id), userId: session.user.id },
+          },
+        })
+        .then((r) => (r ? r.like : null))
+    : null;
+  const percent = await prisma.macvgLike
+    .findMany({
+      where: { gameId: Number(id) },
+    })
+    .then((r) =>
+      r.length > 0
+        ? Math.floor((r.filter((l) => l.like).length / r.length) * 100)
+        : null,
+    );
 
   function renderCategory(category: string) {
     switch (category) {
@@ -74,6 +93,8 @@ async function Page({ params }: { params: { id: string } }) {
             game={game}
             favoritedData={favorited}
             user={session?.user}
+            liked={liked}
+            percent={percent}
           />
           {/*ad */}
           <div className="flex flex-col gap-y-5">

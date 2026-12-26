@@ -106,3 +106,29 @@ export async function clearFavorites() {
     console.error("Error: " + err);
   }
 }
+
+export async function likeGame(like: boolean, gameId: number) {
+  try {
+    const session = await getSession();
+    if (session) {
+      const existing = await prisma.macvgLike
+        .findUnique({
+          where: { gameId_userId: { gameId, userId: session.user.id } },
+        })
+        .then((res) => res?.like);
+      if (existing === like)
+        await prisma.macvgLike.delete({
+          where: { gameId_userId: { gameId, userId: session.user.id } },
+        });
+      else
+        await prisma.macvgLike.upsert({
+          where: { gameId_userId: { gameId, userId: session.user.id } },
+          update: { like },
+          create: { gameId, userId: session.user.id, like },
+        });
+      revalidatePath(`/game/${gameId}`);
+    }
+  } catch (err) {
+    console.error("Error: " + err);
+  }
+}
