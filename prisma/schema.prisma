@@ -353,7 +353,7 @@ model MacvgReport {
 
 model MacvgProfile {
     id       String   @id @default(uuid())
-    username String?
+    username String?  @unique
     about    String?
     pronouns String?
     location String?

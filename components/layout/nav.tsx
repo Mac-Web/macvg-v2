@@ -17,7 +17,6 @@ function cloak(cloaker?: object) {
     setTimeout(() => {
       document.title = name;
       if (icon) {
-        console.log(Array(document.getElementsByTagName("link"))[0]);
         (document.querySelector('[rel="icon"]')! as HTMLLinkElement).href =
           icon;
       }

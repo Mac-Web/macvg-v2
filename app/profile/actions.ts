@@ -1,0 +1,61 @@
+"use server";
+
+import type { MacvgProfile } from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/auth";
+
+export async function saveProfile(data: MacvgProfile) {
+  try {
+    const session = await getSession();
+    if (session) {
+      const parsed =
+        data.socials.length > 0
+          ? data.socials.map((s) => (s.includes("://") ? s : "https://" + s))
+          : undefined;
+      await prisma.macvgProfile.upsert({
+        where: { userId: session.user.id },
+        create: {
+          ...data,
+          website: data.website
+            ? data.website.includes("://")
+              ? data.website
+              : "https://" + data.website
+            : undefined,
+          socials: parsed,
+          userId: session.user.id,
+          id: undefined,
+        },
+        update: {
+          ...data,
+          website: data.website
+            ? data.website.includes("://")
+              ? data.website
+              : "https://" + data.website
+            : undefined,
+          socials: parsed,
+          userId: undefined,
+          id: undefined,
+        },
+      });
+      revalidatePath(`/profile`);
+    }
+  } catch (err) {
+    console.error("Error: " + err);
+    return { failed: true };
+  }
+}
+
+export async function deleteProfile() {
+  try {
+    const session = await getSession();
+    if (session) {
+      await prisma.macvgProfile.delete({
+        where: { userId: session.user.id },
+      });
+      revalidatePath(`/profile`);
+    }
+  } catch (err) {
+    console.error("Error: " + err);
+  }
+}
