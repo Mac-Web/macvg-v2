@@ -359,6 +359,7 @@ model MacvgProfile {
     location String?
     website  String?
     banner   String?
+    avatar   String?
     socials  String[]
 
     userId String @unique

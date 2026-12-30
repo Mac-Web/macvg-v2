@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import Button from "@/components/ui/button";
 import Warning from "@/components/modals/warning";
-import { deleteProfile } from "./actions";
+import { deleteProfile } from "../../app/profile/actions";
 
 function Delete() {
   const [deleting, setDeleting] = useState<boolean>(false);

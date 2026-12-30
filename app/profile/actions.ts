@@ -59,3 +59,21 @@ export async function deleteProfile() {
     console.error("Error: " + err);
   }
 }
+
+export async function removeBanner(kind: string) {
+  try {
+    const session = await getSession();
+    if (session) {
+      await prisma.macvgProfile.update({
+        where: { userId: session.user.id },
+        data: {
+          banner: kind === "banner" ? null : undefined,
+          avatar: kind === "avatar" ? "null" : undefined,
+        },
+      });
+      revalidatePath(`/profile`);
+    }
+  } catch (err) {
+    console.error("Error: " + err);
+  }
+}

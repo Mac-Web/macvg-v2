@@ -82,7 +82,7 @@ function NavUser({ user }: { user: User }) {
               {user?.name}
             </div>
             <Link
-              href="/profile"
+              href="/profile/me"
               className={`${menuOptionStyles} group`}
               onClick={() => setMenuOpen(false)}
             >
