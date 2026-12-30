@@ -31,6 +31,7 @@ function Profile({ existing, close }: ProfileProps) {
       about: "",
       location: "",
       banner: "",
+      avatar: "",
       website: "",
       socials: [],
     },
