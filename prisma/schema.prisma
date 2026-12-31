@@ -39,16 +39,18 @@ model User {
     macIdeasSettings   MacIdeasSettings?
     macLearnFavorites  MacLearnArticle[]
 
-    favoriteGames     Int[]
-    gameComments      GameComment[]
-    likedComments     GameComment[]      @relation(name: "likes")
-    macvgReports      MacvgReport[]
-    macvgAchievements MacvgAchievement[]
-    profileId         String?
-    macvgProfile      MacvgProfile?
-    macvgFollowers    User[]             @relation(name: "follows")
-    macvgFollowing    User[]             @relation(name: "follows")
-    macvgLikes        MacvgLike[]
+    favoriteGames        Int[]
+    gameComments         GameComment[]
+    likedComments        GameComment[]      @relation(name: "likes")
+    macvgReports         MacvgReport[]
+    macvgAchievements    MacvgAchievement[]
+    profileId            String?
+    macvgProfile         MacvgProfile?
+    macvgFollowers       User[]             @relation(name: "follows")
+    macvgFollowing       User[]             @relation(name: "follows")
+    macvgLikes           MacvgLike[]
+    profileComments      ProfileComment[]   @relation(name: "profile")
+    likedProfileComments ProfileComment[]   @relation(name: "profile-likes")
 
     @@map("user")
 }
@@ -326,10 +328,26 @@ model GameComment {
     content String
     gameId  Int
 
-    userId  String
-    user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId  String?
+    user    User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
     likes   User[]        @relation(name: "likes")
     reports MacvgReport[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model ProfileComment {
+    id      String @id @default(uuid())
+    name    String
+    content String
+
+    profileId String
+    profile   MacvgProfile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+    userId    String?
+    user      User?         @relation(name: "profile", fields: [userId], references: [id], onDelete: Cascade)
+    likes     User[]        @relation(name: "profile-likes")
+    reports   MacvgReport[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -341,9 +359,11 @@ model MacvgReport {
     title       String
     description String?
 
-    gameId    Int?
-    commentId String?
-    comment   GameComment? @relation(fields: [commentId], references: [id])
+    gameId           Int?
+    commentId        String?
+    comment          GameComment?    @relation(fields: [commentId], references: [id])
+    profileCommentId String?
+    profileComment   ProfileComment? @relation(fields: [profileCommentId], references: [id])
 
     userId String?
     user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -352,18 +372,24 @@ model MacvgReport {
 }
 
 model MacvgProfile {
-    id       String   @id @default(uuid())
-    username String?  @unique
-    about    String?
-    pronouns String?
-    location String?
-    website  String?
-    banner   String?
-    avatar   String?
-    socials  String[]
+    id           String   @id @default(uuid())
+    username     String?  @unique
+    about        String?
+    pronouns     String?
+    location     String?
+    website      String?
+    banner       String?
+    avatar       String?
+    socials      String[]
+    email        Boolean  @default(true)
+    favorites    Boolean  @default(true)
+    achievements Boolean  @default(true)
+    comments     Boolean  @default(true)
+    commenting   Boolean  @default(true)
 
-    userId String @unique
-    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId          String           @unique
+    user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+    profileComments ProfileComment[]
 }
 
 model MacvgAchievement {

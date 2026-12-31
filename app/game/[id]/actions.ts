@@ -7,63 +7,114 @@ import { getSession } from "@/lib/auth";
 export async function createComment(
   content: string,
   name: string,
+  gameId: number | string,
+) {
+  try {
+    const session = await getSession();
+    if (typeof gameId === "number") {
+      await prisma.gameComment.create({
+        data: {
+          name,
+          content,
+          gameId,
+          userId: session ? session.user.id : null,
+        },
+      });
+    } else {
+      console.log("PROFILE ID", gameId);
+      await prisma.profileComment.create({
+        data: {
+          userId: session ? session.user.id : null,
+          content,
+          profileId: gameId,
+          name,
+        },
+      });
+    }
+    revalidatePath(`/game/${gameId}`);
+  } catch (err) {
+    console.error("Error: " + err);
+  }
+}
+
+export async function likeComment(
+  id: string,
   gameId: number,
+  liking: boolean,
+  profile?: boolean,
 ) {
   try {
     const session = await getSession();
     if (session) {
-      await prisma.gameComment.create({
-        data: { name, content, gameId, userId: session.user.id },
-      });
-      revalidatePath(`/game/${gameId}`);
+      if (profile) {
+        await prisma.profileComment.update({
+          where: { id },
+          data: {
+            likes: liking
+              ? { connect: { id: session.user.id } }
+              : { disconnect: { id: session.user.id } },
+          },
+        });
+        revalidatePath("/profile");
+      } else {
+        await prisma.gameComment.update({
+          where: { id },
+          data: {
+            likes: liking
+              ? { connect: { id: session.user.id } }
+              : { disconnect: { id: session.user.id } },
+          },
+        });
+        revalidatePath(`/game/${gameId}`);
+      }
     }
   } catch (err) {
     console.error("Error: " + err);
   }
 }
 
-export async function likeComment(id: string, gameId: number, liking: boolean) {
-  try {
-    const session = await getSession();
-    if (session) {
-      await prisma.gameComment.update({
-        where: { id },
-        data: {
-          likes: liking
-            ? { connect: { id: session.user.id } }
-            : { disconnect: { id: session.user.id } },
-        },
-      });
-      revalidatePath(`/game/${gameId}`);
-    }
-  } catch (err) {
-    console.error("Error: " + err);
-  }
-}
-
-export async function editComment(id: string, content: string) {
+export async function editComment(
+  id: string,
+  content: string,
+  profile?: boolean,
+) {
   try {
     const session = await getSession();
     if (session && content.trim().length > 0) {
-      const comment = await prisma.gameComment.update({
-        where: { id, userId: session.user.id },
-        data: { content },
-      });
-      revalidatePath(`/game/${comment.gameId}`);
+      if (profile) {
+        await prisma.profileComment.update({
+          where: { id, userId: session.user.id },
+          data: { content },
+        });
+        revalidatePath("/profile");
+      } else {
+        const comment = await prisma.gameComment.update({
+          where: { id, userId: session.user.id },
+          data: { content },
+        });
+        revalidatePath(`/game/${comment.gameId}`);
+      }
     }
   } catch (err) {
     console.error("Error: " + err);
   }
 }
 
-export async function deleteComment(id: string) {
+export async function deleteComment(id: string, profile?: boolean) {
   try {
     const session = await getSession();
     if (session) {
-      const comment = await prisma.gameComment.delete({
-        where: { id, userId: session.user.id },
-      });
-      revalidatePath(`/game/${comment.gameId}`);
+      if (profile) {
+        await prisma.profileComment.delete({
+          where: { id, userId: session.user.id },
+        });
+        revalidatePath("/profile");
+      } else {
+        const comment = await prisma.gameComment.delete({
+          where: { id, userId: session.user.id },
+        });
+        revalidatePath(`/game/${comment.gameId}`);
+      }
     }
   } catch (err) {
     console.error("Error: " + err);

@@ -11,9 +11,10 @@ type LikeCommentProps = {
   likes: User[];
   id: string;
   gameId: number;
+  profile?: boolean;
 };
 
-function LikeComment({ user, likes, id, gameId }: LikeCommentProps) {
+function LikeComment({ user, likes, id, gameId, profile }: LikeCommentProps) {
   const [liked, setLiked] = useState<boolean>(
     user?.name ? (likes.find((l) => l.id === user.id) ? true : false) : false,
   );
@@ -21,7 +22,7 @@ function LikeComment({ user, likes, id, gameId }: LikeCommentProps) {
 
   function handleLike() {
     if (user?.name) {
-      likeComment(id, gameId, !liked);
+      likeComment(id, gameId, !liked, profile);
       if (liked) {
         setLikeCount((prev) => prev - 1);
       } else {

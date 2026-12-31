@@ -23,7 +23,9 @@ const labelStyles =
 
 interface ReportProps {
   type?: number;
-  context?: Partial<Pick<MacvgReport, "commentId" | "gameId" | "userId">>;
+  context?: Partial<
+    Pick<MacvgReport, "commentId" | "gameId" | "userId" | "profileCommentId">
+  >;
   close: () => void;
   user?: User;
 }
@@ -36,6 +38,7 @@ function Report({ type, context, close, user }: ReportProps) {
     type: type !== undefined ? reportTypes[type] : "",
     commentId: null,
     gameId: null,
+    profileCommentId: null,
     userId: user?.id || null,
     createdAt: new Date(),
   });
@@ -50,6 +53,7 @@ function Report({ type, context, close, user }: ReportProps) {
       setError(null);
       setLoading(true);
       const reportData = { ...report, ...context };
+      console.log("ALERT", reportData);
       await submitReport(reportData);
       setLoading(false);
       close();
@@ -111,7 +115,7 @@ function Report({ type, context, close, user }: ReportProps) {
       </label>
       {user && (
         <Checkbox
-          text={`Anonymous${report.userId ? ` (submitting as ${user.name})` : ""}`}
+          text={`Anonymous (current submitting as ${report.userId ? user.name : "anonymous"})`}
           checked={report.userId ? false : true}
           setChecked={(c) =>
             setReport({ ...report, userId: c ? null : user.id })

@@ -1,13 +1,13 @@
 "use client";
 
-import type { MacvgProfile } from "@/generated/prisma/client";
 import { useState } from "react";
 import { FaTrash } from "react-icons/fa";
-import { saveProfile } from "@/app/profile/actions";
+import { ProfileData, saveProfile } from "@/app/profile/actions";
 import Modal from "../ui/modal";
 import Input from "../ui/input";
 import Button from "../ui/button";
 import Textarea from "../ui/textarea";
+import Checkbox from "../ui/checkbox";
 
 const labelStyles =
   "flex flex-col gap-y-1 text-sm text-zinc-700 dark:text-zinc-300";
@@ -15,14 +15,14 @@ const inputStyles =
   "bg-zinc-200 dark:bg-zinc-900 text-lg! px-4! py-2! text-zinc-700 dark:text-zinc-300";
 
 interface ProfileProps {
-  existing?: MacvgProfile;
+  existing?: ProfileData;
   close: () => void;
 }
 
 function Profile({ existing, close }: ProfileProps) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<boolean>(false);
-  const [data, setData] = useState<MacvgProfile>(
+  const [data, setData] = useState<ProfileData>(
     existing || {
       id: "",
       username: "",
@@ -34,6 +34,11 @@ function Profile({ existing, close }: ProfileProps) {
       avatar: "",
       website: "",
       socials: [],
+      favorites: true,
+      achievements: true,
+      comments: true,
+      commenting: true,
+      email: true,
     },
   );
 
@@ -150,6 +155,31 @@ function Profile({ existing, close }: ProfileProps) {
             />
           </div>
         </div>
+        <Checkbox
+          text="Show favorites"
+          checked={data.favorites || false}
+          setChecked={(favorites) => setData({ ...data, favorites })}
+        />
+        <Checkbox
+          text="Show achievements"
+          checked={data.achievements || false}
+          setChecked={(achievements) => setData({ ...data, achievements })}
+        />
+        <Checkbox
+          text="Show comments"
+          checked={data.comments || false}
+          setChecked={(comments) => setData({ ...data, comments })}
+        />
+        <Checkbox
+          text="Show email"
+          checked={data.email || false}
+          setChecked={(email) => setData({ ...data, email })}
+        />
+        <Checkbox
+          text="Allow commenting"
+          checked={data.commenting || false}
+          setChecked={(commenting) => setData({ ...data, commenting })}
+        />
       </div>
       {error && <div className="text-sm text-red-500">{error}</div>}
       <div className="flex gap-x-3">

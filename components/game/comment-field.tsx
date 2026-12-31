@@ -8,9 +8,10 @@ import Button from "../ui/button";
 type CommentFieldProps = {
   id: number;
   user?: User;
+  profile?: string;
 };
 
-function CommentField({ id, user }: CommentFieldProps) {
+function CommentField({ id, user, profile }: CommentFieldProps) {
   const [name, setName] = useState<string>(user?.name || "");
   const [warning, setWarning] = useState<"" | "name" | "comment">("");
   const [content, setContent] = useState<string>("");
@@ -18,7 +19,7 @@ function CommentField({ id, user }: CommentFieldProps) {
   async function handleComment() {
     if (content.trim().length > 0 && name.trim().length > 0) {
       //TODO: show validation warning and stuff on frontend
-      await createComment(content, name, id);
+      await createComment(content, name, profile || id);
       setContent("");
       setWarning("");
     } else if (content.trim().length > 0) {
@@ -43,7 +44,11 @@ function CommentField({ id, user }: CommentFieldProps) {
       )}
       <textarea
         className="rounded bg-zinc-200 dark:bg-zinc-800 w-full outline-none py-2 px-4 resize-none h-30"
-        placeholder="Your thoughts about this game"
+        placeholder={
+          profile
+            ? "Leave a message for the user!"
+            : "Your thoughts about this game"
+        }
         value={content}
         onChange={(e) => setContent(e.target.value)}
       ></textarea>

@@ -1,14 +1,24 @@
 "use server";
 
-import type { MacvgProfile } from "@/generated/prisma/client";
+import type {
+  MacvgProfile,
+  ProfileComment,
+  User,
+} from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
 
-export async function saveProfile(data: MacvgProfile) {
+export type ProfileData = MacvgProfile & {
+  user?: User;
+  profileComments?: ProfileComment[];
+};
+
+export async function saveProfile(prev: ProfileData) {
   try {
     const session = await getSession();
     if (session) {
+      const { user, profileComments, ...data } = prev;
       const parsed =
         data.socials.length > 0
           ? data.socials.map((s) => (s.includes("://") ? s : "https://" + s))

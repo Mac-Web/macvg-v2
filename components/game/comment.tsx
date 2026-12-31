@@ -1,32 +1,41 @@
 "use client";
 
-import type { GameComment, User } from "@/generated/prisma/client";
+import type {
+  GameComment,
+  ProfileComment,
+  User,
+} from "@/generated/prisma/client";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaEllipsisV } from "react-icons/fa";
 import { deleteComment, editComment } from "@/app/game/[id]/actions";
+import { useRouter } from "next/navigation";
 import LikeComment from "./like-comment";
 import Warning from "../modals/warning";
 import Report from "../modals/report";
 import Input from "../ui/input";
+import Link from "next/link";
 
 const optionStyles =
   "hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded px-3 py-1 cursor-pointer text-sm transition-colors";
 
-type CommentType = GameComment & { likes: User[] };
+type CommentType = (GameComment | ProfileComment) & { likes: User[] };
 
 interface CommentProps {
   id: number;
   comment: CommentType;
   user?: User;
+  link?: boolean;
+  profile?: boolean;
 }
 
-function Comment({ id, comment, user }: CommentProps) {
+function Comment({ id, comment, user, link, profile }: CommentProps) {
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [reporting, setReporting] = useState<boolean>(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<boolean>(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   async function handleEdit() {
     if (
@@ -35,7 +44,7 @@ function Comment({ id, comment, user }: CommentProps) {
       editing.trim().length > 0
     ) {
       setEditing(null);
-      await editComment(comment.id, editing.trim());
+      await editComment(comment.id, editing.trim(), profile);
     }
   }
 
@@ -69,12 +78,17 @@ function Comment({ id, comment, user }: CommentProps) {
   return (
     <div
       key={comment.id}
-      className="bg-zinc-200 dark:bg-zinc-800 rounded py-4 px-6 flex flex-col gap-y-2 relative"
+      className={`bg-zinc-200 dark:bg-zinc-800 rounded py-4 px-6 flex flex-col gap-y-2 relative ${link && "cursor-pointer"}`}
+      onClick={() => link && router.push(`/game/${id}#${comment.id}`)}
+      id={comment.id}
     >
       <div className="flex gap-x-3 items-center text-sm">
-        <span className="text-black dark:text-white font-bold text-base">
+        <Link
+          href={`/profile/$${comment.userId}`}
+          className="text-black dark:text-white font-bold text-base"
+        >
           {comment.name}
-        </span>
+        </Link>
         •
         <span title={comment.createdAt.toISOString()}>
           {timestamp(comment.createdAt)}
@@ -104,6 +118,7 @@ function Comment({ id, comment, user }: CommentProps) {
         likes={comment.likes}
         id={comment.id.toString()}
         gameId={id}
+        profile={profile}
       />
       <div className="absolute right-3 top-3" ref={menuRef}>
         <div className="flex flex-col gap-y-1 items-end">
@@ -151,7 +166,10 @@ function Comment({ id, comment, user }: CommentProps) {
         {reporting && (
           <Report
             type={3}
-            context={{ commentId: comment.id }}
+            context={{
+              commentId: profile ? undefined : comment.id,
+              profileCommentId: profile ? comment.id : undefined,
+            }}
             close={() => setReporting(false)}
             user={user}
           />
@@ -162,7 +180,7 @@ function Comment({ id, comment, user }: CommentProps) {
           <Warning
             title="Delete comment"
             description="Are you sure you want to delete your comment on this game? This action cannot be undone."
-            confirm={() => deleteComment(comment.id)}
+            confirm={() => deleteComment(comment.id, profile)}
             close={() => setDeleting(false)}
           />
         )}
