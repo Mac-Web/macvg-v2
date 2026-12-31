@@ -1,6 +1,6 @@
 "use client";
 
-import type { User } from "@/generated/prisma/client";
+import type { MacvgProfile, User } from "@/generated/prisma/client";
 import { useState, useEffect, useRef } from "react";
 import { FaFlag, FaUser } from "react-icons/fa";
 import { FaGear } from "react-icons/fa6";
@@ -16,7 +16,9 @@ import Link from "next/link";
 const menuOptionStyles =
   "flex gap-x-3 items-center text-zinc-800 dark:text-zinc-100 py-2 px-3 hover:bg-zinc-200 dark:hover:bg-zinc-800 cursor-pointer duration-300 rounded group";
 
-function NavUser({ user }: { user: User }) {
+type UserType = User & { macvgProfile: MacvgProfile | null };
+
+function NavUser({ user }: { user: UserType }) {
   //TODO: pass in credentials pfp from navicon child server component that fetches pfp data from backend
   const [reporting, setReporting] = useState<boolean>(false);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
@@ -51,7 +53,13 @@ function NavUser({ user }: { user: User }) {
       >
         {user?.image ? (
           <Image
-            src={user.image}
+            src={
+              user.macvgProfile?.avatar
+                ? user.macvgProfile.avatar === "null"
+                  ? "/icons/profile/user.svg"
+                  : user.macvgProfile.avatar
+                : user.image
+            }
             alt="Avatar"
             title="Avatar"
             width={40}

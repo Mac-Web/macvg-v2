@@ -21,7 +21,6 @@ export async function createComment(
         },
       });
     } else {
-      console.log("PROFILE ID", gameId);
       await prisma.profileComment.create({
         data: {
           userId: session ? session.user.id : null,

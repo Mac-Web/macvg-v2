@@ -22,11 +22,15 @@ export async function saveProfile(prev: ProfileData) {
       const parsed =
         data.socials.length > 0
           ? data.socials.map((s) => (s.includes("://") ? s : "https://" + s))
-          : undefined;
+          : [];
       await prisma.macvgProfile.upsert({
         where: { userId: session.user.id },
         create: {
           ...data,
+          username:
+            data.username && data.username.trim().length > 0
+              ? data.username?.trim()
+              : null,
           website: data.website
             ? data.website.includes("://")
               ? data.website
@@ -38,11 +42,15 @@ export async function saveProfile(prev: ProfileData) {
         },
         update: {
           ...data,
+          username:
+            data.username && data.username.trim().length > 0
+              ? data.username?.trim()
+              : null,
           website: data.website
             ? data.website.includes("://")
               ? data.website
               : "https://" + data.website
-            : undefined,
+            : null,
           socials: parsed,
           userId: undefined,
           id: undefined,

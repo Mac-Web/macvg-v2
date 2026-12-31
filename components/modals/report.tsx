@@ -53,7 +53,6 @@ function Report({ type, context, close, user }: ReportProps) {
       setError(null);
       setLoading(true);
       const reportData = { ...report, ...context };
-      console.log("ALERT", reportData);
       await submitReport(reportData);
       setLoading(false);
       close();

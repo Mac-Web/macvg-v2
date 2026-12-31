@@ -255,7 +255,8 @@ async function Page({ params }: { params: Promise<{ username: string }> }) {
             {(!profileData || profileData.commenting) && (
               <div className={sectionStyles}>
                 <p className="text-primary font-bold text-lg">
-                  Profile comments ({profileData?.profileComments.length})
+                  Profile comments ({profileData?.profileComments.length || "0"}
+                  )
                 </p>
                 {session?.user.id !== profileData?.userId && !self && (
                   <CommentField
