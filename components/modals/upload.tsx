@@ -76,7 +76,11 @@ function UploadModal({ title, close, kind, existing }: UploadProps) {
             </div>
           </div>
         ) : (
-          <div>Upload .png .jpg .webp image</div>
+          <div>
+            Upload .png .jpg .webp image
+            <br />
+            (max 4.5 MB)
+          </div>
         )}
         <input
           type="file"

@@ -20,6 +20,31 @@ export async function createComment(
           userId: session ? session.user.id : null,
         },
       });
+      if (session) {
+        const count = (
+          await prisma.gameComment.findMany({
+            where: { userId: session.user.id },
+          })
+        ).length;
+        if (count > 0) {
+          await prisma.macvgAchievement.upsert({
+            where: {
+              achievementId_userId: {
+                achievementId:
+                  count > 99 ? 4 : count > 49 ? 3 : count > 9 ? 2 : 1,
+                userId: session.user.id,
+              },
+            },
+            update: {},
+            create: {
+              type: "comments",
+              achievementId:
+                count > 99 ? 4 : count > 49 ? 3 : count > 9 ? 2 : 1,
+              userId: session.user.id,
+            },
+          });
+        }
+      }
     } else {
       await prisma.profileComment.create({
         data: {
@@ -65,6 +90,35 @@ export async function likeComment(
           },
         });
         revalidatePath(`/game/${gameId}`);
+      }
+      const counts = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          _count: {
+            select: { likedComments: true, likedProfileComments: true },
+          },
+        },
+      });
+      const count = counts
+        ? counts._count.likedComments + counts._count.likedProfileComments
+        : 0;
+      if (count > 4) {
+        await prisma.macvgAchievement.upsert({
+          where: {
+            achievementId_userId: {
+              achievementId:
+                count > 249 ? 8 : count > 99 ? 7 : count > 24 ? 6 : 5,
+              userId: session.user.id,
+            },
+          },
+          update: {},
+          create: {
+            type: "likes",
+            achievementId:
+              count > 249 ? 8 : count > 99 ? 7 : count > 24 ? 6 : 5,
+            userId: session.user.id,
+          },
+        });
       }
     }
   } catch (err) {
@@ -124,7 +178,7 @@ export async function favoriteGame(id: number, favoriting: boolean) {
   try {
     const session = await getSession();
     if (session) {
-      await prisma.user.update({
+      const user = await prisma.user.update({
         where: { id: session.user.id },
         data: {
           favoriteGames:
@@ -135,6 +189,25 @@ export async function favoriteGame(id: number, favoriting: boolean) {
                 : undefined,
         },
       });
+      const count = user.favoriteGames.length;
+      if (count > 4) {
+        await prisma.macvgAchievement.upsert({
+          where: {
+            achievementId_userId: {
+              achievementId:
+                count > 99 ? 16 : count > 29 ? 15 : count > 14 ? 14 : 13,
+              userId: session.user.id,
+            },
+          },
+          update: {},
+          create: {
+            type: "favorites",
+            achievementId:
+              count > 99 ? 16 : count > 29 ? 15 : count > 14 ? 14 : 13,
+            userId: session.user.id,
+          },
+        });
+      }
     }
   } catch (err) {
     console.error("Error: " + err);
@@ -170,12 +243,36 @@ export async function likeGame(like: boolean, gameId: number) {
         await prisma.macvgLike.delete({
           where: { gameId_userId: { gameId, userId: session.user.id } },
         });
-      else
+      else {
         await prisma.macvgLike.upsert({
           where: { gameId_userId: { gameId, userId: session.user.id } },
           update: { like },
           create: { gameId, userId: session.user.id, like },
         });
+        const count = (
+          await prisma.macvgLike.findMany({
+            where: { userId: session.user.id },
+          })
+        ).length;
+        if (count > 0) {
+          await prisma.macvgAchievement.upsert({
+            where: {
+              achievementId_userId: {
+                achievementId:
+                  count > 149 ? 12 : count > 49 ? 11 : count > 14 ? 10 : 9,
+                userId: session.user.id,
+              },
+            },
+            update: {},
+            create: {
+              type: "ratings",
+              achievementId:
+                count > 149 ? 12 : count > 49 ? 11 : count > 14 ? 10 : 9,
+              userId: session.user.id,
+            },
+          });
+        }
+      }
       revalidatePath(`/game/${gameId}`);
     }
   } catch (err) {

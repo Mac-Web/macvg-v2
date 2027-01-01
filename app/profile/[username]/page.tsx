@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { GameType } from "@/types/Game";
 import { getSession } from "@/lib/auth";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -10,14 +10,16 @@ import {
   FaMapPin,
 } from "react-icons/fa";
 import { FaPerson, FaTriangleExclamation } from "react-icons/fa6";
+import { promises as fs } from "fs";
 import { prisma } from "@/lib/prisma";
-import Achievement from "@/components/profile/achievement";
 import Edit from "@/components/profile/edit";
 import Delete from "@/components/profile/delete";
 import Upload from "@/components/profile/upload";
 import Avatar from "@/components/profile/avatar";
 import Comment from "@/components/game/comment";
 import CommentField from "@/components/game/comment-field";
+import Achievements from "@/components/profile/achievements";
+import GameCard from "@/components/ui/game-card";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -26,13 +28,7 @@ const itemStyles =
 const sectionStyles =
   "border-2 border-zinc-700 rounded p-5 flex flex-col gap-y-3";
 
-export const metadata: Metadata = {
-  title: "My Profile | MacVG",
-  description:
-    "View, customize, and edit your public gamer profile on MacVG here to show off your favorite games, achievements, and other information to other gamers!",
-};
-
-async function Page({ params }: { params: Promise<{ username: string }> }) {
+async function fetchData(params: Promise<{ username: string }>) {
   const param = decodeURIComponent((await params).username);
   const self = param === "me";
   if (param.startsWith("$")) {
@@ -60,10 +56,32 @@ async function Page({ params }: { params: Promise<{ username: string }> }) {
     },
   });
   if (!self && !profileData) notFound();
+  return { self, username, session, profileData };
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}) {
+  const { profileData, self } = await fetchData(params);
+  return {
+    title: `${self ? "My Profile" : profileData?.username + "'s Profile"} | MacVG`,
+    description: self
+      ? "View, customize, and edit your public gamer profile on MacVG here to show off your favorite games, achievements, and other information to other gamers!"
+      : profileData?.about && profileData.about.length > 0
+        ? profileData.about
+        : `View ${profileData?.username}'s public MacVG profile, favorite games, achievements, comments, and other information on this page!`,
+  };
+  //TODO: improve SEO on all pages
+}
+
+async function Page({ params }: { params: Promise<{ username: string }> }) {
+  const { self, session, username, profileData } = await fetchData(params);
   const user = await prisma.user.findUnique({
     where: { id: self ? session!.user.id : profileData?.userId },
     include: {
-      macvgAchievements: true,
+      macvgAchievements: { orderBy: { createdAt: "desc" } },
       gameComments: {
         orderBy: { createdAt: "desc" },
         take: 5,
@@ -72,6 +90,15 @@ async function Page({ params }: { params: Promise<{ username: string }> }) {
     },
   });
   if (!user || username.trim().length < 1) notFound();
+
+  const favorites =
+    profileData?.favorites === false || user.favoriteGames.length < 1
+      ? []
+      : JSON.parse(
+          await fs.readFile(process.cwd() + "/public/games.json", "utf8"),
+        ).games.filter((g: GameType) =>
+          user.favoriteGames.find((k) => k === g.id),
+        );
 
   return (
     <>
@@ -198,31 +225,22 @@ async function Page({ params }: { params: Promise<{ username: string }> }) {
                 )}
               </div>
             </div>
+            {(!profileData || profileData.achievements) && (
+              <Achievements earned={user.macvgAchievements} self={self} />
+            )}
             {(!profileData || profileData.favorites) && (
               <div className={sectionStyles}>
-                <p className="text-primary font-bold text-lg">Favorite games</p>
-                <div>
-                  {user.favoriteGames.length > 0 ? (
-                    user.favoriteGames.map((f) => <div key={f}>{f}</div>)
-                  ) : (
-                    <div className="pb-3 text-center text-zinc-700 dark:text-zinc-300">
-                      No favorited games yet...
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-            {(!profileData || profileData.achievements) && (
-              <div className={sectionStyles}>
-                <p className="text-primary font-bold text-lg">Achievements</p>
-                <div>
-                  {user.macvgAchievements.length > 0 ? (
-                    user.macvgAchievements.map((a) => (
-                      <Achievement key={a.id} achievement={a} unlocked />
+                <p className="text-primary font-bold text-lg">
+                  Favorite games ({favorites.length})
+                </p>
+                <div className="flex gap-3 flex-wrap">
+                  {favorites.length > 0 ? (
+                    favorites.map((f: GameType) => (
+                      <GameCard key={f.id} game={f} />
                     ))
                   ) : (
-                    <div className="pb-3 text-center text-zinc-700 dark:text-zinc-300">
-                      {`No achievements to display yet${self ? ", go play some games to earn them!" : "..."}`}
+                    <div className="pb-3 text-center text-zinc-700 dark:text-zinc-300 w-full">
+                      No favorited games yet...
                     </div>
                   )}
                 </div>

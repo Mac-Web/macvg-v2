@@ -26,6 +26,20 @@ export async function POST(request: Request): Promise<NextResponse> {
         avatar: kind === "avatar" ? blob.url : undefined,
       },
     });
+    await prisma.macvgAchievement.upsert({
+      where: {
+        achievementId_userId: {
+          achievementId: kind === "banner" ? 19 : 18,
+          userId: session.user.id,
+        },
+      },
+      update: {},
+      create: {
+        type: "profile",
+        achievementId: kind === "banner" ? 19 : 18,
+        userId: session.user.id,
+      },
+    });
     revalidatePath("/profile");
   }
   return NextResponse.json({});

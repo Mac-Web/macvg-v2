@@ -56,6 +56,63 @@ export async function saveProfile(prev: ProfileData) {
           id: undefined,
         },
       });
+      const published = data.username && data.username.trim().length > 0;
+      const about = data.about && data.about.trim().length > 0;
+      if (published) {
+        await prisma.macvgAchievement.upsert({
+          where: {
+            achievementId_userId: {
+              achievementId: 17,
+              userId: session.user.id,
+            },
+          },
+          update: {},
+          create: {
+            type: "profile",
+            achievementId: 17,
+            userId: session.user.id,
+          },
+        });
+      }
+      if (about) {
+        await prisma.macvgAchievement.upsert({
+          where: {
+            achievementId_userId: {
+              achievementId: 20,
+              userId: session.user.id,
+            },
+          },
+          update: {},
+          create: {
+            type: "profile",
+            achievementId: 20,
+            userId: session.user.id,
+          },
+        });
+      }
+      if (
+        published &&
+        about &&
+        data.pronouns &&
+        data.location &&
+        data.website &&
+        data.socials.length > 0
+      ) {
+        await prisma.macvgAchievement.upsert({
+          where: {
+            achievementId_userId: {
+              achievementId: 21,
+              userId: session.user.id,
+            },
+          },
+          update: {},
+          create: {
+            type: "profile",
+            achievementId: 21,
+            userId: session.user.id,
+          },
+        });
+      }
       revalidatePath(`/profile`);
     }
   } catch (err) {

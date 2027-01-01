@@ -186,6 +186,7 @@ function Comment({ id, comment, user, link, profile }: CommentProps) {
         )}
       </AnimatePresence>
     </div>
+    // TODO: add nested comments
   );
 }
 

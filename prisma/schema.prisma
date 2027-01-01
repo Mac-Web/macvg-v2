@@ -393,17 +393,16 @@ model MacvgProfile {
 }
 
 model MacvgAchievement {
-    id          String @id @default(uuid())
-    name        String
-    description String
-    icon        String
+    id            String @id @default(uuid())
+    achievementId Int
+    type          String
 
     userId String
     user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
     createdAt DateTime @default(now())
 
-    @@unique([name, userId])
+    @@unique([achievementId, userId])
 }
 
 model MacvgLike {
