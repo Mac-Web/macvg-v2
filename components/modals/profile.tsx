@@ -39,6 +39,8 @@ function Profile({ existing, close }: ProfileProps) {
       comments: true,
       commenting: true,
       email: true,
+      streak: 0,
+      last: "",
     },
   );
 
