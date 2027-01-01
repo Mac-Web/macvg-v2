@@ -33,7 +33,7 @@ interface NavProps {
 function Nav({ children, user }: NavProps) {
   const [streak, setStreak] = useState<number>(() => {
     if (typeof window !== "undefined") {
-      return JSON.parse(localStorage.getItem("macvg-streak")!).streak || 0;
+      return JSON.parse(localStorage.getItem("macvg-streak")!)?.streak || 0;
     } else {
       return 0;
     }
