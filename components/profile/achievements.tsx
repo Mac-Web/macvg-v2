@@ -57,7 +57,7 @@ function Achievements({ earned, self }: AchievementsProps) {
           locked.map((a, i) => (
             <div
               key={i}
-              className="bg-zinc-300 dark:bg-zinc-900 rounded p-5 flex flex-col gap-y-3 items-center text-center text-sm text-zinc-700 dark:text-zinc-300 w-43 brightness-50 border-2 border-zinc-700"
+              className="bg-zinc-300 dark:bg-zinc-900 rounded p-5 flex flex-col gap-y-3 items-center text-center text-sm text-zinc-700 dark:text-zinc-300 w-43 brightness-80 dark:brightness-50 border-2 border-zinc-400 dark:border-zinc-700"
             >
               {/* <Image src="/" alt="Achievement icon" width={100} height={100} /> */}
               <h2 className="font-bold text-[16px] text-primary">???</h2>

@@ -801,7 +801,7 @@
             ],
             "thumb": "geoscratchicon.png",
             "download": true,
-            "trending": 55399
+            "trending": 7369
         },
         {
             "id": 106,
@@ -1189,8 +1189,7 @@
             "controls": [
                 "Still working on this one O_O"
             ],
-            "thumb": "splash.jpeg",
-            "trending": 49660
+            "thumb": "splash.jpeg"
         },
         {
             "id": 147,
@@ -1655,7 +1654,7 @@
                 "Note: WASD keys also work"
             ],
             "thumb": "slope4.jpeg",
-            "trending": 58804
+            "trending": 18535
         },
         {
             "id": 206,
@@ -1917,7 +1916,8 @@
                 "Space: Activate Hoverboard",
                 "Esc: Pause"
             ],
-            "thumb": "img/splash.jpg"
+            "thumb": "img/splash.jpg",
+            "trending": 9283
         },
         {
             "id": 235,
@@ -2496,7 +2496,7 @@
             ],
             "thumb": "cookie1.jpeg",
             "download": true,
-            "trending": 103745
+            "trending": 22421
         },
         {
             "id": 54,
@@ -3328,7 +3328,7 @@
                 "K: Super (Player 2)"
             ],
             "thumb": "assets/images/basketball-stars.png",
-            "trending": 83564
+            "trending": 31754
         },
         {
             "id": 294,
@@ -3345,8 +3345,7 @@
             "controls": [
                 "Still working on this one O_O"
             ],
-            "thumb": "BasketRandom.png",
-            "trending": 65150
+            "thumb": "BasketRandom.png"
         },
         {
             "id": 412,
@@ -3524,7 +3523,7 @@
                 "Note: WASD keys and clicking on screen also work"
             ],
             "thumb": "logo.jpg",
-            "trending": 95699
+            "trending": 17205
         },
         {
             "id": 80,
@@ -3760,7 +3759,7 @@
                 "Still working on this one O_O"
             ],
             "thumb": "img/icon.jpg",
-            "trending": 356628
+            "trending": 55663
         },
         {
             "id": 199,
@@ -3882,8 +3881,7 @@
                 "Arrow / WASD Keys: Move Number Tiles"
             ],
             "thumb": "meta/apple-touch-icon.png",
-            "download": true,
-            "trending": 43721
+            "download": true
         },
         {
             "id": 329,
@@ -4170,7 +4168,8 @@
                 "Drag: Aim",
                 "Release: Shoot"
             ],
-            "thumb": "logo.jpg"
+            "thumb": "logo.jpg",
+            "trending": 16177
         },
         {
             "id": 28,
@@ -5557,7 +5556,8 @@
             "controls": [
                 "Still working on this one O_O"
             ],
-            "thumb": "unnamed.jpg"
+            "thumb": "unnamed.jpg",
+            "trending": 11309
         },
         {
             "id": 233,
@@ -5789,7 +5789,7 @@
                 "Click: Action"
             ],
             "thumb": "splash.png",
-            "trending": 107113
+            "trending": 13270
         },
         {
             "id": 118,
