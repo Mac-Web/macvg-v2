@@ -46,6 +46,7 @@ function Achievements({ earned, self }: AchievementsProps) {
             className="bg-zinc-300 dark:bg-zinc-900 rounded p-5 flex flex-col gap-y-3 items-center text-center text-sm text-zinc-700 dark:text-zinc-300 w-43"
           >
             {/* <Image src="/" alt="Achievement icon" width={100} height={100} /> */}
+            {/* TODO: add images for each achievement */}
             <h2 className="font-bold text-[16px] text-primary">{a.name}</h2>
             <p>{a.description}</p>
             <p className="text-xs" title={a.createdAt.toISOString()}>

@@ -6,6 +6,7 @@ import Theme from "./theme";
 import Nav from "@/components/layout/nav";
 import Footer from "@/components/layout/footer";
 import User from "@/components/ui/user";
+import Streak from "@/components/streak";
 import "./globals.css";
 
 const inter = Inter({
@@ -53,6 +54,7 @@ export default async function RootLayout({
         </Theme>
       </body>
       <GoogleAnalytics gaId="G-Y71QM9DR66" />
+      <Streak user={session?.user} />
     </html>
   );
 }

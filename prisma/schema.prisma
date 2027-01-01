@@ -386,6 +386,8 @@ model MacvgProfile {
     achievements Boolean  @default(true)
     comments     Boolean  @default(true)
     commenting   Boolean  @default(true)
+    last         String?
+    streak       Int      @default(0)
 
     userId          String           @unique
     user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)

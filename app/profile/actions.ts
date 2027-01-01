@@ -152,3 +152,34 @@ export async function removeBanner(kind: string) {
     console.error("Error: " + err);
   }
 }
+
+export async function increaseStreak(last: string, init?: boolean) {
+  try {
+    const session = await getSession();
+    if (session) {
+      await prisma.macvgProfile.upsert({
+        where: { userId: session.user.id },
+        create: { userId: session.user.id, last },
+        update: init ? {} : { last, streak: { increment: 1 } },
+      });
+      revalidatePath(`/profile`);
+    }
+  } catch (err) {
+    console.error("Error: " + err);
+  }
+}
+
+export async function resetStreak(last: string) {
+  try {
+    const session = await getSession();
+    if (session) {
+      await prisma.macvgProfile.update({
+        where: { userId: session.user.id },
+        data: { last, streak: 0 },
+      });
+      revalidatePath(`/profile`);
+    }
+  } catch (err) {
+    console.error("Error: " + err);
+  }
+}

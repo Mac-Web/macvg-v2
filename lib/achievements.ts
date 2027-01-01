@@ -131,5 +131,6 @@ export const achievements = {
       name: "Verified Tryhard",
       description: "Completely customize every part of your profile.",
     },
+    //TODO: add achievements for daily streaks
   ],
 };

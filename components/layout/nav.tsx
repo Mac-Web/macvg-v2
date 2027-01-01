@@ -1,11 +1,12 @@
 "use client";
 
 import type { User } from "@/generated/prisma/client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import NavSearch from "./nav-search";
 import Logo from "./logo";
 import Link from "next/link";
+import Streak from "../profile/streak";
 
 const navLinkStyles =
   "text-zinc-800 dark:text-zinc-300 transition-colors p-2.5 hover:text-primary";
@@ -30,6 +31,13 @@ interface NavProps {
 }
 
 function Nav({ children, user }: NavProps) {
+  const [streak, setStreak] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      return JSON.parse(localStorage.getItem("macvg-streak")!).streak || 0;
+    } else {
+      return 0;
+    }
+  });
   const pathname = usePathname();
 
   useEffect(() => {
@@ -84,6 +92,11 @@ function Nav({ children, user }: NavProps) {
           <Link href="/settings" className={navLinkStyles}>
             Settings
           </Link>
+          {!user && (
+            <div className="px-2.5">
+              <Streak streak={streak} />
+            </div>
+          )}
         </div>
         {children}
       </div>

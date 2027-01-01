@@ -5,6 +5,7 @@ import {
   FaCalendar,
   FaEnvelope,
   FaExternalLinkAlt,
+  FaFire,
   FaGlobe,
   FaLink,
   FaMapPin,
@@ -22,6 +23,7 @@ import Achievements from "@/components/profile/achievements";
 import GameCard from "@/components/ui/game-card";
 import Image from "next/image";
 import Link from "next/link";
+import Streak from "@/components/profile/streak";
 
 const itemStyles =
   "flex items-center gap-x-3 text-zinc-700 dark:text-zinc-300 text-sm w-fit";
@@ -127,9 +129,12 @@ async function Page({ params }: { params: Promise<{ username: string }> }) {
               self={self}
             />
             <div>
-              <h2 className="text-primary font-bold text-2xl mb-1">
-                {user.name}
-              </h2>
+              <div className="flex justify-between items-center gap-x-3">
+                <h2 className="text-primary font-bold text-2xl mb-1">
+                  {user.name}
+                </h2>
+                <Streak streak={profileData?.streak} />
+              </div>
               <p className="text-zinc-600 dark:text-zinc-400 font-bold">
                 @{profileData?.username || "guest"}
               </p>
