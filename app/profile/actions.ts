@@ -157,11 +157,30 @@ export async function increaseStreak(last: string, init?: boolean) {
   try {
     const session = await getSession();
     if (session) {
-      await prisma.macvgProfile.upsert({
+      const { streak } = await prisma.macvgProfile.upsert({
         where: { userId: session.user.id },
         create: { userId: session.user.id, last },
         update: init ? {} : { last, streak: { increment: 1 } },
+        select: { streak: true },
       });
+      if (streak > 4) {
+        await prisma.macvgAchievement.upsert({
+          where: {
+            achievementId_userId: {
+              achievementId:
+                streak > 49 ? 25 : streak > 29 ? 24 : streak > 14 ? 23 : 22,
+              userId: session.user.id,
+            },
+          },
+          update: {},
+          create: {
+            type: "streaks",
+            achievementId:
+              streak > 49 ? 25 : streak > 29 ? 24 : streak > 14 ? 23 : 22,
+            userId: session.user.id,
+          },
+        });
+      }
       revalidatePath(`/profile`);
     }
   } catch (err) {
@@ -178,6 +197,38 @@ export async function resetStreak(last: string) {
         data: { last, streak: 0 },
       });
       revalidatePath(`/profile`);
+    }
+  } catch (err) {
+    console.error("Error: " + err);
+  }
+}
+
+export async function collectAll() {
+  try {
+    const session = await getSession();
+    if (session) {
+      const user = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { _count: { select: { macvgAchievements: true } } },
+      });
+      if (user?._count.macvgAchievements === 25) {
+        //remember to update this when adding new achievements
+        await prisma.macvgAchievement.upsert({
+          where: {
+            achievementId_userId: {
+              achievementId: 26,
+              userId: session.user.id,
+            },
+          },
+          update: {},
+          create: {
+            type: "other",
+            achievementId: 26,
+            userId: session.user.id,
+          },
+        });
+        revalidatePath(`/profile`);
+      }
     }
   } catch (err) {
     console.error("Error: " + err);

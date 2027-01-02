@@ -41,6 +41,11 @@ function Nav({ children, user }: NavProps) {
   const pathname = usePathname();
 
   useEffect(() => {
+    async function getStreak() {
+      const res = await fetch("/api/profile/streak").then((res) => res.json());
+      if (res.streak && res.streak > 0) setStreak(res.streak);
+    }
+    getStreak();
     const savedTheme = localStorage.getItem("macvg-themes");
     if (savedTheme) {
       const { primary, primaryHover, secondary } = JSON.parse(savedTheme);
@@ -92,11 +97,9 @@ function Nav({ children, user }: NavProps) {
           <Link href="/settings" className={navLinkStyles}>
             Settings
           </Link>
-          {!user && (
-            <div className="px-2.5">
-              <Streak streak={streak} />
-            </div>
-          )}
+          <div className="px-2.5">
+            <Streak streak={streak} />
+          </div>
         </div>
         {children}
       </div>

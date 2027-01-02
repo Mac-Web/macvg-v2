@@ -1,3 +1,4 @@
+import { collectAll } from "@/app/profile/actions";
 import type { MacvgAchievement } from "@/generated/prisma/client";
 import { achievements as data } from "@/lib/achievements";
 import Image from "next/image";
@@ -7,7 +8,7 @@ interface AchievementsProps {
   self: boolean;
 }
 
-function Achievements({ earned, self }: AchievementsProps) {
+async function Achievements({ earned, self }: AchievementsProps) {
   const got: number[] = [];
   const achievements = earned.map((e) => {
     const { name, description } = data[
@@ -31,6 +32,7 @@ function Achievements({ earned, self }: AchievementsProps) {
     },
     [],
   );
+  if (self && locked.length === 1) await collectAll();
 
   //TODO: add option to sort/categorize achievements differently instead of by unlock date
 

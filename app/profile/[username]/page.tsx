@@ -92,7 +92,6 @@ async function Page({ params }: { params: Promise<{ username: string }> }) {
     },
   });
   if (!user || username.trim().length < 1) notFound();
-
   const favorites =
     profileData?.favorites === false || user.favoriteGames.length < 1
       ? []

@@ -131,6 +131,38 @@ export const achievements = {
       name: "Verified Tryhard",
       description: "Completely customize every part of your profile.",
     },
-    //TODO: add achievements for daily streaks
+  ],
+  streaks: [
+    {
+      id: 22,
+      name: "Warming Up",
+      count: 5,
+      description: "Log in 5 days straight to grow your streak.",
+    },
+    {
+      id: 23,
+      name: "Regular",
+      count: 15,
+      description: "Hit a 15 day streak without missing a beat.",
+    },
+    {
+      id: 24,
+      name: "Devoted",
+      count: 30,
+      description: "Keep a 30 day streak through weekends and exams.",
+    },
+    {
+      id: 25,
+      name: "No-Lifer",
+      count: 50,
+      description: "Log in to MacVG 50 days in a row and claim your throne.",
+    },
+  ],
+  other: [
+    {
+      id: 26,
+      name: "Omnipresent",
+      description: "Unlock every achievement on MacVG. Seek help.",
+    },
   ],
 };
